@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ</title>
+  <style>
+    :root {
+      --primary: #0f5c5c;
+      --primary-dark: #093d3d;
+      --primary-light: #e6f2f2;
+      --bg: #f4f7f8;
+      --card: #ffffff;
+      --text: #1c2833;
+      --muted: #5d6d7e;
+      --border: #d5dce0;
+      --success: #1e8449;
+      --danger: #b03a2e;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Noto Sans Ethiopic", "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 60px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .header-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    header p { font-size: 0.88rem; opacity: 0.9; }
+
+    .user-badge {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(255,255,255,0.15);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .container { max-width: 1020px; margin: 22px auto; padding: 0 14px; }
+
+    .stepper {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 20px;
+    }
+
+    .stepper.admin-mode {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .step-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 6px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .step-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary-light);
+    }
+
+    .section-sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 16px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+
+    .field-group { margin-bottom: 14px; }
+
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 5px; }
+
+    input[type="text"], input[type="password"], input[type="number"], input[type="email"], textarea, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #b8c4cc;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 92, 92, 0.12);
+    }
+
+    textarea { min-height: 70px; resize: vertical; }
+
+    .search-box {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--primary-light);
+      border: 1px solid #9ec5c5;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 12px;
+      border-bottom: 1px solid #eef2f4;
+    }
+
+    .qty-input { width: 115px !important; text-align: center; font-weight: 600; }
+
+    .total-banner {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 12px 15px;
+      border-radius: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+
+    .total-banner span.val {
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+      background: #fff;
+      padding: 4px 14px;
+      border-radius: 6px;
+      border: 1px solid #b8d4d4;
+    }
+
+    .locked-box {
+      background: #eafaf1;
+      border: 1px solid #a9dfbf;
+      color: #145a32;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 18px; }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e5e8e8; color: var(--text); }
+    .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+    .btn-danger { background: var(--danger); color: #fff; padding: 6px 11px; font-size: 0.82rem; }
+    .btn-success { background: var(--success); color: #fff; }
+
+    .scarcity-block {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .scarcity-block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .pharmacy-item-card {
+      border: 1px solid #dde4e8;
+      background: #fafcfc;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .pharmacy-top-row {
+      display: grid;
+      grid-template-columns: 1fr 125px auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .med-suggest-box {
+      margin-top: 6px;
+      border: 1px solid #9ec5c5;
+      background: #ffffff;
+      border-radius: 7px;
+      max-height: 170px;
+      overflow-y: auto;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+
+    .med-suggest-option {
+      padding: 8px 11px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      border-bottom: 1px solid #f0f3f5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .med-suggest-option:last-child { border-bottom: none; }
+    .med-suggest-option:hover { background: var(--primary-light); color: var(--primary-dark); font-weight: 600; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: left;
+      word-break: break-word;
+    }
+
+    th { background: var(--primary-light); color: var(--primary-dark); }
+
+    .badge-active { background: #eafaf1; color: #1e8449; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-disabled { background: #fdedec; color: #b03a2e; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+
+    .preview-section {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #fcfdfd;
+    }
+
+    .preview-section h4 { color: var(--primary-dark); margin-bottom: 8px; }
+    .preview-list { list-style: none; font-size: 0.88rem; }
+    .preview-list li { padding: 4px 0; border-bottom: 1px dashed #e5e7eb; }
+
+    .submitted-card {
+      text-align: center;
+      padding: 24px 16px;
+      background: #eafaf1;
+      border: 1px solid #82e0aa;
+      border-radius: var(--radius);
+      color: #145a32;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 720px) {
+      .stepper, .stepper.admin-mode { grid-template-columns: repeat(2, 1fr); }
+      .pharmacy-top-row { grid-template-columns: 1fr 100px auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ</h1>
+        <p>ከመጀመሪያ ደረጃ ሆስፒታል እስከ ሪፈራል ሆስፒታል — ዞን ጤና መምሪያ ሪፖርት</p>
+      </div>
+      <div id="userBadge" class="user-badge">
+        <span id="activeUserLabel">ተጠቃሚ፡ -</span>
+        <span id="activeZoneLabel" style="opacity: 0.9;"></span>
+        <button class="btn-secondary" style="padding: 4px 10px; font-size: 0.78rem;" onclick="logout()">ውጣ</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Stepper (Admin & Zone Mail tab shows ONLY for Admin) -->
+    <div id="stepper" class="stepper">
+      <div id="pill-1" class="step-pill active" onclick="goToPage(1)">ገጽ 1: Biographic</div>
+      <div id="pill-2" class="step-pill" onclick="goToPage(2)">ገጽ 2: Service</div>
+      <div id="pill-3" class="step-pill" onclick="goToPage(3)">ገጽ 3: Scarcity</div>
+      <div id="pill-4" class="step-pill" onclick="goToPage(4)">Review &amp; Submit</div>
+      <div id="pill-5" class="step-pill hidden" onclick="goToPage(5)">Admin &amp; Zone Mail</div>
+    </div>
+
+    <!-- LOGIN VIEW -->
+    <section id="loginView" class="card">
+      <h2 class="section-title">ወደ መድረኩ መግቢያ (Login)</h2>
+      <p class="section-sub">ኃላፊው የሰጠዎትን <strong>Username</strong> እና <strong>Password</strong> በማስገባት ይግቡ።</p>
+
+      <div class="grid-2">
+        <div class="field-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="ለምሳሌ፡ hsp_sanja_01" />
+        </div>
+        <div class="field-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="የይለፍ ቃል ያስገቡ" />
+        </div>
+      </div>
+
+      <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 12px;">
+        * Admin መለያ፡ Username = <code>zhd_admin</code> | Password = <code>admin123</code> (የተለመደ ተጠቃሚ ወደ Admin ክፍል መግባት አይችልም)።
+      </p>
+
+      <button class="btn-primary" onclick="handleLogin()">ግባ (Login)</button>
+    </section>
+
+    <!-- PAGE 1: BIOGRAPHIC DATA (6 MONTHS RULE) -->
+    <section id="page1View" class="card hidden">
+      <h2 class="section-title">ገጽ 1፡ የተቋሙ መሠረታዊ መረጃ (Hospital Biographic Data)</h2>
+      <p class="section-sub">ይህ ክፍል የሚሞላው <strong>በየስድስት (6) ወሩ አንድ ጊዜ ብቻ</strong> ነው። ካልተረመ (Edit) ወይም ካልተሰረዘ በስተቀር ለ6 ወራት ተቀምጦ ይቆያል።</p>
+
+      <div id="bioStatusBanner" class="hidden"></div>
+
+      <div id="bioFormContainer">
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="bioCountry">1.1 ሀገር (Country)</label>
+            <input type="text" id="bioCountry" value="Ethiopia" />
+          </div>
+          <div class="field-group">
+            <label for="bioRegion">1.2 ክልል (Region)</label>
+            <input type="text" id="bioRegion" placeholder="ክልል ያስገቡ" />
+          </div>
+          <div class="field-group">
+            <label for="bioZone">1.3 ዞን (Zone)</label>
+            <select id="bioZone"></select>
+          </div>
+          <div class="field-group">
+            <label for="bioWoreda">1.4 ወረዳ (Woreda)</label>
+            <input type="text" id="bioWoreda" placeholder="ወረዳ ያስገቡ" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="bioHospital">1.5 የሆስፒታሉ ስም (Name of Hospital)</label>
+            <input type="text" id="bioHospital" placeholder="የሆስፒታሉን ሙሉ ስም ያስገቡ" />
+          </div>
+          <div class="field-group">
+            <label for="bioOccupiedPop">1.7 በሆስፒታሉ የሚስተናገዱ / የተሸፈኑ ሕዝብ ብዛት</label>
+            <input type="number" min="0" id="bioOccupiedPop" value="0" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>1.6 የጤና ባለሙያዎች ብዛት በሙያ ዘርፍ (ከፊት ለፊት ቁጥር ያስገቡ)</label>
+          <div class="search-box">
+            <label for="searchProf">የሙያ ዘርፍ ፈልግ (በሚጀምር ፊደል/ቃል ያጣራል)</label>
+            <input type="text" id="searchProf" placeholder="ፊደል ያስገቡ..." oninput="renderProfessions()" />
+          </div>
+          <div id="professionList" style="border: 1px solid var(--border); border-radius: 8px; max-height: 320px; overflow-y: auto;"></div>
+        </div>
+
+        <div class="field-group">
+          <label for="bioPrivateClients">1.8 በግል የሕክምና አገልግሎት (Private Client) ያላቸው ባለሙያዎች ስም እና ደረጃ/ቦታ</label>
+          <textarea id="bioPrivateClients" placeholder="ስም፣ የሙያ ዘርፍ እና የሥራ ቦታ/ደረጃ በዝርዝር ያስገቡ..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <span></span>
+          <button class="btn-primary" onclick="saveBiographicAndNext()">አስቀምጥና ወደ ገጽ 2 እለፍ (6 ወር ይቆይ)</button>
+        </div>
+      </div>
+
+      <div id="bioSummaryLocked" class="hidden"></div>
+    </section>
+
+    <!-- PAGE 2: HOSPITAL SERVICE (2 WEEKS) -->
+    <section id="page2View" class="card hidden">
+      <h2 class="section-title">ገጽ 2፡ የሆስፒታል አገልግሎት (Hospital Service — የሁለት ሳምንት ሪፖርት)</h2>
+      <p class="section-sub">ባለፉት ሁለት (2) ሳምንታት ውስጥ በ OPD የታዩ ታካሚዎችን እና በሆስፒታሉ የነበሩ መድኃኒቶችን ብዛት ያስገቡ።</p>
+
+      <div class="field-group">
+        <label>2.1 በዚህ ሁለት ሳምንት በ OPD የታዩ ታካሚዎች ብዛት (በ 4ቱ ዘርፎች)</label>
+        <div class="grid-4">
+          <div>
+            <label for="opdMedical">ሜዲካል (Medical)</label>
+            <input type="number" min="0" id="opdMedical" value="0" oninput="calcOpdTotal()" />
+          </div>
+          <div>
+            <label for="opdSurgical">ሰርጂካል (Surgical)</label>
+            <input type="number" min="0" id="opdSurgical" value="0" oninput="calcOpdTotal()" />
+          </div>
+          <div>
+            <label for="opdPeds">የሕፃናት (Pediatrics)</label>
+            <input type="number" min="0" id="opdPeds" value="0" oninput="calcOpdTotal()" />
+          </div>
+          <div>
+            <label for="opdMaternal">የእናቶች (Maternal)</label>
+            <input type="number" min="0" id="opdMaternal" value="0" oninput="calcOpdTotal()" />
+          </div>
+        </div>
+        <div class="total-banner">
+          <span>የ OPD ታካሚዎች ድምር (Total OPD Patients)</span>
+          <span id="opdTotalVal" class="val">0</span>
+        </div>
+      </div>
+
+      <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--border);" />
+
+      <div class="field-group">
+        <label>2.2 በዚህ ሁለት ሳምንት በሆስፒታሉ የነበሩ መድኃኒቶች ብዛት</label>
+        <div class="search-box">
+          <label for="searchMed">መድኃኒት ፈልግ (በሚጀምር ፊደል ያጣራል — ለምሳሌ፡ Am, Ce, Met, Par)</label>
+          <input type="text" id="searchMed" placeholder="የመድኃኒት መጀመሪያ ፊደል ያስገቡ..." oninput="renderMedicines()" />
+        </div>
+        <div id="medicineList" style="border: 1px solid var(--border); border-radius: 8px; max-height: 340px; overflow-y: auto;"></div>
+
+        <div style="margin-top: 14px;">
+          <label>ሌሎች ያልተጠቃለሉ መድኃኒቶች (Other)</label>
+          <div id="otherMedsContainer"></div>
+          <button type="button" class="btn-outline" style="margin-top: 6px;" onclick="addOtherMedicineRow()">+ Other መድኃኒት ጨምር</button>
+        </div>
+
+        <div class="total-banner">
+          <span>የመድኃኒቶች አጠቃላይ ድምር (Total Medicines Count)</span>
+          <span id="medTotalVal" class="val">0</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="goToPage(1)">← ወደ ገጽ 1 ተመለስ</button>
+        <button class="btn-primary" onclick="goToPage(3)">ወደ ገጽ 3 እለፍ →</button>
+      </div>
+    </section>
+
+    <!-- PAGE 3: SERVICE SCARCITY -->
+    <section id="page3View" class="card hidden">
+      <h2 class="section-title">ገጽ 3፡ የአገልግሎት እጥረት በሆስፒታል (Service Scarcity in Hospital)</h2>
+      <p class="section-sub">ወደ ግል መድኃኒት ቤት እና ወደ ግል ክሊኒክ የተላኩ ታካሚዎችን ዝርዝር ይመዝግቡ።</p>
+
+      <div class="field-group">
+        <label>3.1 በሆስፒታሉ መድኃኒት አጥቶ ወደ ግል መድኃኒት ቤት (Private Pharmacy) የተላከ ታካሚ ብዛት እና የጠፋ መድኃኒት ዝርዝር</label>
+        <p style="font-size: 0.83rem; color: var(--muted); margin-bottom: 8px;">
+          የመድኃኒት ስም ማስገቢያ ላይ ፊደል ሲጽፉ በዚያ ፊደል የሚጀምሩ መድኃኒቶች በዝርዝር ይመጣሉ፤ ከፊት ለፊቱ ባዶ ቦክስ ላይ ብዛቱን ሲያስገቡ ከላይ ያለው ድምር ይደምራል።
+        </p>
+        <div id="pharmacyRowsContainer"></div>
+        <button type="button" class="btn-outline" style="margin-top: 8px;" onclick="addPharmacyRow()">+ የጠፋ መድኃኒት / ታካሚ ጨምር</button>
+        <div class="total-banner">
+          <span>ወደ ግል መድኃኒት ቤት የተላኩ ታካሚዎች ድምር (Total)</span>
+          <span id="pharmacyTotalVal" class="val">0</span>
+        </div>
+      </div>
+
+      <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--border);" />
+
+      <div class="field-group">
+        <label for="clinicReferralCount">3.2 ሕመሙ በሐኪም ታውቆ ነገር ግን በ Diagnostic tool፣ በመድኃኒት ወይም በሌላ ምክንያት ከሆስፒታሉ ባለመኖሩ ወደ ግል ክሊኒክ የተላኩ ታካሚዎች ብዛት</label>
+        <input type="number" min="0" id="clinicReferralCount" class="qty-input" value="0" style="margin-top: 6px;" />
+      </div>
+
+      <div id="scarcityBlocksContainer"></div>
+
+      <div style="margin-top: 10px;">
+        <button type="button" class="btn-primary" onclick="addScarcityBlock()">+ Add More (3ቱን ጥያቄዎች በድጋሚ ጨምር)</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="goToPage(2)">← ወደ ገጽ 2 ተመለስ</button>
+        <button class="btn-primary" onclick="goToPage(4)">ማጠቃለያ እይ (Review before Submit) →</button>
+      </div>
+    </section>
+
+    <!-- PAGE 4: REVIEW & SUBMIT -->
+    <section id="page4View" class="card hidden">
+      <h2 class="section-title">ማጠቃለያ እና ማረጋገጫ (Review &amp; Submit)</h2>
+      <p class="section-sub">ሪፖርቱ በተመደበው <strong>ዞን</strong> መሠረት ወደ ሚመለከተው <strong>የዞን ጤና መምሪያ ኢሜይል</strong> ይተላለፋል።</p>
+
+      <div id="reviewContent"></div>
+      <div id="submitConfirmation" class="submitted-card hidden"></div>
+
+      <div id="reviewActions" class="btn-row">
+        <button class="btn-secondary" onclick="goToPage(3)">← Back / Edit</button>
+        <button class="btn-success" onclick="submitReportToZone()">Submit ወደ ዞን ጤና መምሪያ ላክ</button>
+      </div>
+    </section>
+
+    <!-- PAGE 5: ADMIN ONLY — USER CREDENTIALS & ZONE EMAIL ROUTING -->
+    <section id="page5View" class="card hidden">
+      <h2 class="section-title">አስተዳደር (Admin Only)፡ Username/Password መስጫ እና የዞን ኢሜይል</h2>
+      <p class="section-sub">ይህ ክፍል ለ Admin ብቻ የሚታይ ነው። ለተጠቃሚዎች Username እና Password መፍጠር፣ ማቦዘን ወይም ማጥፋት እንዲሁም የዞን ኢሜይል ማስተሳሰር ይቻላል።</p>
+
+      <div class="preview-section">
+        <h4>ሀ. ለተጠቃሚ Username እና Password መፍጠር / መጨመር</h4>
+        <div class="grid-4">
+          <div>
+            <label for="newUserName">Username</label>
+            <input type="text" id="newUserName" placeholder="ለምሳሌ፡ hsp_sanja_01" />
+          </div>
+          <div>
+            <label for="newUserPass">Password</label>
+            <input type="text" id="newUserPass" placeholder="የይለፍ ቃል" />
+          </div>
+          <div>
+            <label for="newUserZone">የተመደበው ዞን (Zone)</label>
+            <select id="newUserZone"></select>
+          </div>
+          <div>
+            <label for="newUserHospital">የሆስፒታል ስም</label>
+            <input type="text" id="newUserHospital" placeholder="ሆስፒታል ስም" />
+          </div>
+        </div>
+        <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn-outline" onclick="generateTempPassword()">ራስ-ሰር Password ፍጠር</button>
+          <button type="button" class="btn-primary" onclick="createUserCredential()">+ ተጠቃሚ ጨምር (Add User)</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Password</th>
+              <th>ዞን (Zone)</th>
+              <th>ሆስፒታል</th>
+              <th>ሁኔታ</th>
+              <th>እርምጃ</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="preview-section">
+        <h4>ለ. የዞን ጤና መምሪያ ኢሜይል ማስተሳሰሪያ (Zone-to-Email Map)</h4>
+        <div id="zoneEmailRows"></div>
+        <div class="grid-3" style="margin-top: 10px;">
+          <input type="text" id="addZoneName" placeholder="አዲስ ዞን ስም (ለምሳሌ፡ Waghimra)" />
+          <input type="email" id="addZoneEmail" placeholder="የዞን ኢሜይል (zhd.waghimra@example.org)" />
+          <button type="button" class="btn-outline" onclick="addOrUpdateZoneEmail()">+ ዞን / ኢሜይል አስቀምጥ</button>
+        </div>
+      </div>
+
+      <div class="preview-section">
+        <h4>ሐ. Google Apps Script Web App URL</h4>
+        <label for="appsScriptUrl">Apps Script Web App URL (ባዶ ከሆነ <code>mailto:</code> አገናኝ በራስ-ሰር ይከፈታል)</label>
+        <input type="text" id="appsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec"
+          oninput="state.appsScriptUrl = this.value.trim(); saveState();" />
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="goToPage(1)">← ወደ ገጽ 1 ተመለስ</button>
+        <button class="btn-primary" onclick="goToPage(4)">ወደ Review &amp; Submit እለፍ →</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PROFESSIONS = [
+      "General Practitioner (GP)", "Internist", "General Surgeon", "OB/GYN", "Pediatrician",
+      "Orthopedic Surgeon", "Anesthesiologist / Anesthetist", "Radiologist", "Ophthalmologist",
+      "Dental Surgeon / Therapist", "Psychiatrist / Mental Health", "Sub-specialist",
+      "Comprehensive Nurse", "Midwife", "Emergency & Critical Care Nurse (EMCCN)",
+      "Operation Theater Nurse", "Pediatric / Neonatal Nurse", "Psychiatric Nurse",
+      "Public Health Officer (HO)", "IESO", "Pharmacist / Pharmacy Technician",
+      "Medical Laboratory Technologist", "Radiographer", "Physiotherapist",
+      "Biomedical Engineer / Technician", "Health Information Technician (HIT)",
+      "Environmental Health Officer"
+    ];
+
+    const MEDICINES = [
+      "Amoxicillin", "Amoxicillin + Clavulanic Acid (Augmentin)", "Ampicillin Injection",
+      "Ceftriaxone Injection", "Cefotaxime / Ceftazidime", "Ciprofloxacin", "Azithromycin",
+      "Doxycycline", "Metronidazole", "Gentamicin Injection", "Benzathine / Crystalline Penicillin",
+      "Cotrimoxazole", "Vancomycin / Meropenem", "Acyclovir / Fluconazole", "Paracetamol",
+      "Ibuprofen", "Diclofenac", "Tramadol", "Morphine / Pethidine", "Enalapril / Lisinopril",
+      "Amlodipine / Nifedipine", "Hydrochlorothiazide / Furosemide", "Atenolol / Metoprolol",
+      "Hydralazine / Labetalol", "Atorvastatin / Simvastatin", "Aspirin / Clopidogrel",
+      "Metformin", "Glibenclamide / Glimepiride", "Insulin (Regular / NPH)", "Oxytocin Injection",
+      "Misoprostol", "Magnesium Sulfate Injection", "Ergometrine / Tranexamic Acid",
+      "ORS & Zinc Sulfate", "Adrenaline (Epinephrine)", "Atropine", "Diazepam / Phenytoin",
+      "Hydrocortisone / Dexamethasone", "Salbutamol", "Omeprazole / Pantoprazole",
+      "Metoclopramide / Ondansetron", "Albendazole / Mebendazole", "Artemether-Lumefantrine / Artesunate",
+      "Heparin / Warfarin / Enoxaparin", "Tetanus Antitoxin / Toxoid", "Normal Saline (0.9% NaCl)",
+      "Ringer's Lactate (RL)", "Dextrose (D5W / D10W)", "DNS", "Lidocaine / Bupivacaine",
+      "Ketamine / Propofol / Halothane"
+    ];
+
+    const SIX_MONTHS_MS = 180 * 24 * 60 * 60 * 1000;
+    let activeSuggestionRow = null;
+
+    let state = {
+      loggedInUser: null,
+      currentPage: 1,
+      appsScriptUrl: "",
+      zoneEmails: {
+        "North Gondar": "zhd.northgondar@example.org",
+        "Central Gondar": "zhd.centralgondar@example.org",
+        "South Gondar": "zhd.southgondar@example.org",
+        "West Gojjam": "zhd.westgojjam@example.org"
+      },
+      users: [
+        { username: "zhd_admin", password: "admin123", zone: "North Gondar", hospital: "Zonal Health Dept", role: "admin", active: true },
+        { username: "hsp_sanja_01", password: "pass123", zone: "North Gondar", hospital: "Sanja Primary Hospital", role: "user", active: true }
+      ],
+      biographic: {
+        savedAt: null,
+        country: "Ethiopia",
+        region: "Amhara",
+        zone: "North Gondar",
+        woreda: "",
+        hospital: "",
+        occupiedPop: 0,
+        professions: {},
+        privateClients: ""
+      },
+      medicines: {},
+      otherMedicines: [],
+      pharmacyScarcity: [{ medName: "", count: "" }],
+      scarcityBlocks: [{ illness: "", missingTool: "", intervention: "" }]
+    };
+
+    function isCurrentUserAdmin() {
+      const u = state.users.find(x => x.username === state.loggedInUser);
+      return !!(u && (u.role === "admin" || u.username === "zhd_admin"));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem("hsmrp_v4_state");
+      if (raw) {
+        try {
+          const p = JSON.parse(raw);
+          state = {
+            ...state,
+            ...p,
+            zoneEmails: { ...state.zoneEmails, ...(p.zoneEmails || {}) },
+            users: Array.isArray(p.users) && p.users.length ? p.users : state.users,
+            biographic: { ...state.biographic, ...(p.biographic || {}) },
+            pharmacyScarcity: Array.isArray(p.pharmacyScarcity) && p.pharmacyScarcity.length ? p.pharmacyScarcity : [{ medName: "", count: "" }],
+            scarcityBlocks: Array.isArray(p.scarcityBlocks) && p.scarcityBlocks.length ? p.scarcityBlocks : [{ illness: "", missingTool: "", intervention: "" }]
+          };
+        } catch (e) {}
+      }
+      if (!state.users.some(u => u.username === "zhd_admin")) {
+        state.users.unshift({ username: "zhd_admin", password: "admin123", zone: "North Gondar", hospital: "Zonal Health Dept", role: "admin", active: true });
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem("hsmrp_v4_state", JSON.stringify(state));
+    }
+
+    function handleLogin() {
+      const u = document.getElementById("loginUsername").value.trim();
+      const p = document.getElementById("loginPassword").value.trim();
+      if (!u || !p) {
+        alert("እባክዎ Username እና Password ያስገቡ።");
+        return;
+      }
+      const matched = state.users.find(acc => acc.username === u && acc.password === p);
+      if (matched && !matched.active) {
+        alert("ይህ መለያ በኃላፊው ተቋርጧል (Disabled)።");
+        return;
+      }
+      if (!matched) {
+        alert("የተሳሳተ Username ወይም Password ነው።");
+        return;
+      }
+      state.loggedInUser = matched.username;
+      if (matched.zone) state.biographic.zone = matched.zone;
+      if (!state.biographic.hospital && matched.hospital) state.biographic.hospital = matched.hospital;
+      if (!isCurrentUserAdmin() && state.currentPage === 5) state.currentPage = 1;
+      saveState();
+      enterApp();
+    }
+
+    function logout() {
+      state.loggedInUser = null;
+      saveState();
+      location.reload();
+    }
+
+    function applyRoleVisibility() {
+      const admin = isCurrentUserAdmin();
+      const stepper = document.getElementById("stepper");
+      const adminPill = document.getElementById("pill-5");
+      stepper.classList.toggle("admin-mode", admin);
+      adminPill.classList.toggle("hidden", !admin);
+      if (!admin && state.currentPage === 5) {
+        state.currentPage = 1;
+      }
+    }
+
+    function enterApp() {
+      applyRoleVisibility();
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("stepper").style.display = "grid";
+      document.getElementById("userBadge").style.display = "flex";
+      const curUserObj = state.users.find(x => x.username === state.loggedInUser);
+      document.getElementById("activeUserLabel").textContent = "ተጠቃሚ፡ " + state.loggedInUser;
+      document.getElementById("activeZoneLabel").textContent = curUserObj ? `| ዞን፡ ${curUserObj.zone}` : "";
+
+      populateZoneDropdowns();
+      hydrateBiographic();
+      renderProfessions();
+      renderMedicines();
+      renderOtherMedicines();
+      renderPharmacyRows();
+      renderScarcityBlocks();
+      if (isCurrentUserAdmin()) {
+        renderUsersTable();
+        renderZoneEmailRows();
+        document.getElementById("appsScriptUrl").value = state.appsScriptUrl || "";
+      }
+      calcOpdTotal();
+      calcMedicineTotal();
+      calcPharmacyTotal();
+      goToPage(state.currentPage || 1);
+    }
+
+    function goToPage(page) {
+      if (page === 5 && !isCurrentUserAdmin()) {
+        page = 1;
+      }
+      state.currentPage = page;
+      saveState();
+      ["page1View", "page2View", "page3View", "page4View", "page5View"].forEach((id, idx) => {
+        document.getElementById(id).classList.toggle("hidden", idx + 1 !== page);
+      });
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById("pill-" + i).classList.toggle("active", i === page);
+      }
+      if (page === 1) refreshBiographicLock();
+      if (page === 4) renderReview();
+      if (page === 5 && isCurrentUserAdmin()) {
+        populateZoneDropdowns();
+        renderUsersTable();
+        renderZoneEmailRows();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function populateZoneDropdowns() {
+      const zones = Object.keys(state.zoneEmails);
+      const bioSel = document.getElementById("bioZone");
+      const userSel = document.getElementById("newUserZone");
+
+      bioSel.innerHTML = zones.map(z => `<option value="${z}">${z}</option>`).join("");
+      userSel.innerHTML = zones.map(z => `<option value="${z}">${z}</option>`).join("");
+
+      if (state.biographic.zone && zones.includes(state.biographic.zone)) {
+        bioSel.value = state.biographic.zone;
+      }
+    }
+
+    function isBiographicLocked() {
+      return !!(state.biographic.savedAt && (Date.now() - state.biographic.savedAt) < SIX_MONTHS_MS);
+    }
+
+    function hydrateBiographic() {
+      const b = state.biographic;
+      document.getElementById("bioCountry").value = b.country || "Ethiopia";
+      document.getElementById("bioRegion").value = b.region || "";
+      if (b.zone) document.getElementById("bioZone").value = b.zone;
+      document.getElementById("bioWoreda").value = b.woreda || "";
+      document.getElementById("bioHospital").value = b.hospital || "";
+      document.getElementById("bioOccupiedPop").value = b.occupiedPop || 0;
+      document.getElementById("bioPrivateClients").value = b.privateClients || "";
+    }
+
+    function refreshBiographicLock() {
+      const banner = document.getElementById("bioStatusBanner");
+      const form = document.getElementById("bioFormContainer");
+      const locked = document.getElementById("bioSummaryLocked");
+
+      if (isBiographicLocked()) {
+        const d = new Date(state.biographic.savedAt).toLocaleDateString("am-ET");
+        banner.className = "locked-box";
+        banner.classList.remove("hidden");
+        banner.innerHTML = `
+          <strong>የ 6 ወር ሕግ ተግባራዊ ነው፡</strong> የ <strong>${state.biographic.hospital || "ተቋም"}</strong> መረጃ በ <strong>${d}</strong> ተቀምጧል። ለ 6 ወራት ድጋሜ አይጠየቅም።
+          <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn-outline" onclick="unlockBiographic()">Edit (አርም)</button>
+            <button class="btn-danger" onclick="clearBiographic()">አጥፋ (Clear)</button>
+            <button class="btn-primary" onclick="goToPage(2)">ቀጥታ ወደ ገጽ 2 እለፍ →</button>
+          </div>
+        `;
+        form.classList.add("hidden");
+        locked.classList.remove("hidden");
+        locked.innerHTML = buildBiographicHtml();
+      } else {
+        banner.classList.add("hidden");
+        form.classList.remove("hidden");
+        locked.classList.add("hidden");
+      }
+    }
+
+    function unlockBiographic() {
+      document.getElementById("bioStatusBanner").classList.add("hidden");
+      document.getElementById("bioSummaryLocked").classList.add("hidden");
+      document.getElementById("bioFormContainer").classList.remove("hidden");
+      hydrateBiographic();
+      renderProfessions();
+    }
+
+    function clearBiographic() {
+      if (!confirm("የ 6 ወር Biographic መረጃን ማጥፋት ይፈልጋሉ?")) return;
+      state.biographic = {
+        savedAt: null, country: "Ethiopia", region: "", zone: Object.keys(state.zoneEmails)[0] || "",
+        woreda: "", hospital: "", occupiedPop: 0, professions: {}, privateClients: ""
+      };
+      saveState();
+      hydrateBiographic();
+      renderProfessions();
+      refreshBiographicLock();
+    }
+
+    function saveBiographicAndNext() {
+      state.biographic.country = document.getElementById("bioCountry").value.trim();
+      state.biographic.region = document.getElementById("bioRegion").value.trim();
+      state.biographic.zone = document.getElementById("bioZone").value;
+      state.biographic.woreda = document.getElementById("bioWoreda").value.trim();
+      state.biographic.hospital = document.getElementById("bioHospital").value.trim();
+      state.biographic.occupiedPop = Number(document.getElementById("bioOccupiedPop").value) || 0;
+      state.biographic.privateClients = document.getElementById("bioPrivateClients").value.trim();
+      state.biographic.savedAt = Date.now();
+      saveState();
+      goToPage(2);
+    }
+
+    function renderProfessions() {
+      const q = (document.getElementById("searchProf").value || "").trim().toLowerCase();
+      const filtered = PROFESSIONS.filter(p => p.toLowerCase().startsWith(q));
+      document.getElementById("professionList").innerHTML = filtered.length ? filtered.map(p => {
+        const v = state.biographic.professions[p] || 0;
+        return `<div class="item-row"><span>${p}</span><input type="number" min="0" class="qty-input" value="${v}" onchange="state.biographic.professions[decodeURIComponent('${encodeURIComponent(p)}')] = Math.max(0, Number(this.value)||0); saveState();" /></div>`;
+      }).join("") : `<div style="padding:12px;color:var(--muted);">ተዛማጅ ሙያ አልተገኘም።</div>`;
+    }
+
+    function calcOpdTotal() {
+      const sum = ["opdMedical", "opdSurgical", "opdPeds", "opdMaternal"]
+        .reduce((a, id) => a + Math.max(0, Number(document.getElementById(id).value) || 0), 0);
+      document.getElementById("opdTotalVal").textContent = sum.toLocaleString();
+      return sum;
+    }
+
+    function renderMedicines() {
+      const q = (document.getElementById("searchMed").value || "").trim().toLowerCase();
+      const filtered = MEDICINES.filter(m => m.toLowerCase().startsWith(q));
+      document.getElementById("medicineList").innerHTML = filtered.length ? filtered.map(m => {
+        const v = state.medicines[m] || 0;
+        return `<div class="item-row"><span>${m}</span><input type="number" min="0" class="qty-input" value="${v}" oninput="state.medicines[decodeURIComponent('${encodeURIComponent(m)}')] = Math.max(0, Number(this.value)||0); saveState(); calcMedicineTotal();" /></div>`;
+      }).join("") : `<div style="padding:12px;color:var(--muted);">በ "${q}" የሚጀምር መድኃኒት አልተገኘም።</div>`;
+    }
+
+    function addOtherMedicineRow() {
+      state.otherMedicines.push({ name: "", count: 0 });
+      saveState();
+      renderOtherMedicines();
+      calcMedicineTotal();
+    }
+
+    function renderOtherMedicines() {
+      document.getElementById("otherMedsContainer").innerHTML = state.otherMedicines.map((item, i) => `
+        <div class="other-row">
+          <input type="text" placeholder="የሌላ መድኃኒት ስም" value="${item.name}" oninput="state.otherMedicines[${i}].name = this.value; saveState();" />
+          <input type="number" min="0" placeholder="ብዛት" value="${item.count}" oninput="state.otherMedicines[${i}].count = Math.max(0, Number(this.value)||0); saveState(); calcMedicineTotal();" />
+          <button type="button" class="btn-danger" onclick="state.otherMedicines.splice(${i},1); saveState(); renderOtherMedicines(); calcMedicineTotal();">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function calcMedicineTotal() {
+      const a = Object.values(state.medicines).reduce((s, n) => s + (Number(n) || 0), 0);
+      const b = state.otherMedicines.reduce((s, x) => s + (Number(x.count) || 0), 0);
+      document.getElementById("medTotalVal").textContent = (a + b).toLocaleString();
+      return a + b;
+    }
+
+    function addPharmacyRow() {
+      state.pharmacyScarcity.push({ medName: "", count: "" });
+      saveState();
+      renderPharmacyRows();
+      calcPharmacyTotal();
+    }
+
+    function onPharmacyMedInput(idx, val) {
+      state.pharmacyScarcity[idx].medName = val;
+      activeSuggestionRow = idx;
+      saveState();
+      renderPharmacySuggestions(idx, val);
+    }
+
+    function selectPharmacySuggestion(idx, medName) {
+      state.pharmacyScarcity[idx].medName = medName;
+      activeSuggestionRow = null;
+      saveState();
+      renderPharmacyRows();
+      const qtyEl = document.getElementById("pharm-qty-" + idx);
+      if (qtyEl) qtyEl.focus();
+    }
+
+    function renderPharmacySuggestions(idx, query) {
+      const box = document.getElementById("pharm-suggest-" + idx);
+      if (!box) return;
+      const q = (query || "").trim().toLowerCase();
+      if (!q) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      const matches = MEDICINES.filter(m => m.toLowerCase().startsWith(q));
+      if (!matches.length) {
+        box.classList.remove("hidden");
+        box.innerHTML = `<div class="med-suggest-option" style="color:var(--muted);cursor:default;">በ "${query}" የሚጀምር መድኃኒት አልተገኘም</div>`;
+        return;
+      }
+      box.classList.remove("hidden");
+      box.innerHTML = matches.map(m => `
+        <div class="med-suggest-option" onclick="selectPharmacySuggestion(${idx}, decodeURIComponent('${encodeURIComponent(m)}'))">
+          <span>${m}</span>
+          <small style="color:var(--primary);">ምረጥ</small>
+        </div>
+      `).join("");
+    }
+
+    function renderPharmacyRows() {
+      document.getElementById("pharmacyRowsContainer").innerHTML = state.pharmacyScarcity.map((r, i) => {
+        const q = (r.medName || "").trim().toLowerCase();
+        const showBox = activeSuggestionRow === i && q.length > 0;
+        const matches = q ? MEDICINES.filter(m => m.toLowerCase().startsWith(q)) : [];
+        const suggestHtml = showBox
+          ? (matches.length
+              ? matches.map(m => `<div class="med-suggest-option" onclick="selectPharmacySuggestion(${i}, decodeURIComponent('${encodeURIComponent(m)}'))"><span>${m}</span><small style="color:var(--primary);">ምረጥ</small></div>`).join("")
+              : `<div class="med-suggest-option" style="color:var(--muted);cursor:default;">በ "${r.medName}" የሚጀምር መድኃኒት አልተገኘም</div>`)
+          : "";
+
+        return `
+          <div class="pharmacy-item-card">
+            <div class="pharmacy-top-row">
+              <input type="text" id="pharm-med-${i}" placeholder="የጠፋው መድኃኒት ስም (ፊደል ያስገቡ)" value="${r.medName || ""}"
+                onfocus="activeSuggestionRow = ${i}; renderPharmacySuggestions(${i}, this.value);"
+                oninput="onPharmacyMedInput(${i}, this.value)" />
+              <input type="number" min="0" id="pharm-qty-${i}" class="qty-input" placeholder="ታካሚ ብዛት" value="${r.count === "" || r.count === undefined ? "" : r.count}"
+                oninput="state.pharmacyScarcity[${i}].count = this.value === '' ? '' : Math.max(0, Number(this.value)||0); saveState(); calcPharmacyTotal();" />
+              <button type="button" class="btn-danger" onclick="if(state.pharmacyScarcity.length>1){state.pharmacyScarcity.splice(${i},1); activeSuggestionRow=null; saveState(); renderPharmacyRows(); calcPharmacyTotal();}">✕</button>
+            </div>
+            <div id="pharm-suggest-${i}" class="med-suggest-box ${showBox ? "" : "hidden"}">${suggestHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function calcPharmacyTotal() {
+      const total = state.pharmacyScarcity.reduce((s, r) => s + (Number(r.count) || 0), 0);
+      document.getElementById("pharmacyTotalVal").textContent = total.toLocaleString();
+      return total;
+    }
+
+    function addScarcityBlock() {
+      state.scarcityBlocks.push({ illness: "", missingTool: "", intervention: "" });
+      saveState();
+      renderScarcityBlocks();
+    }
+
+    function renderScarcityBlocks() {
+      document.getElementById("scarcityBlocksContainer").innerHTML = state.scarcityBlocks.map((blk, i) => `
+        <div class="scarcity-block">
+          <div class="scarcity-block-header">
+            <span>የእጥረት ዝርዝር #${i + 1}</span>
+            ${state.scarcityBlocks.length > 1 ? `<button type="button" class="btn-danger" onclick="state.scarcityBlocks.splice(${i},1); saveState(); renderScarcityBlocks();">አስወግድ</button>` : ""}
+          </div>
+          <div class="field-group">
+            <label>ህመሙ ምንድነው?</label>
+            <textarea oninput="state.scarcityBlocks[${i}].illness = this.value; saveState();" placeholder="የታካሚውን ህመም ይጻፉ...">${blk.illness || ""}</textarea>
+          </div>
+          <div class="field-group">
+            <label>ምን ዓይነት የምርመራ መሣሪያ (Diagnosis tool) እና ሌሎች ግብዓቶች ጎደሉ?</label>
+            <textarea oninput="state.scarcityBlocks[${i}].missingTool = this.value; saveState();" placeholder="የጎደለውን መሣሪያ ወይም ግብዓት ይጻፉ...">${blk.missingTool || ""}</textarea>
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label>ምን intervention ሊሰራ ነው?</label>
+            <textarea oninput="state.scarcityBlocks[${i}].intervention = this.value; saveState();" placeholder="ሊሰራ የሚገባውን intervention ይጻፉ...">${blk.intervention || ""}</textarea>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function generateTempPassword() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789@#";
+      let pass = "";
+      for (let i = 0; i < 8; i++) pass += chars[Math.floor(Math.random() * chars.length)];
+      document.getElementById("newUserPass").value = pass;
+    }
+
+    function createUserCredential() {
+      if (!isCurrentUserAdmin()) return;
+      const username = document.getElementById("newUserName").value.trim();
+      const password = document.getElementById("newUserPass").value.trim();
+      const zone = document.getElementById("newUserZone").value;
+      const hospital = document.getElementById("newUserHospital").value.trim() || "Hospital";
+
+      if (!username || !password) {
+        alert("እባክዎ Username እና Password ያስገቡ።");
+        return;
+      }
+
+      const existingIdx = state.users.findIndex(u => u.username === username);
+      const role = username === "zhd_admin" ? "admin" : "user";
+      const userObj = { username, password, zone, hospital, role, active: true };
+      if (existingIdx >= 0) state.users[existingIdx] = userObj;
+      else state.users.push(userObj);
+
+      saveState();
+      document.getElementById("newUserName").value = "";
+      document.getElementById("newUserPass").value = "";
+      document.getElementById("newUserHospital").value = "";
+      renderUsersTable();
+      alert(`ተጠቃሚ "${username}" በዞን "${zone}" ተጨምሯል።`);
+    }
+
+    function toggleUserStatus(idx) {
+      if (!isCurrentUserAdmin()) return;
+      state.users[idx].active = !state.users[idx].active;
+      saveState();
+      renderUsersTable();
+    }
+
+    function deleteUser(idx) {
+      if (!isCurrentUserAdmin()) return;
+      const target = state.users[idx];
+      if (!target) return;
+      if (target.username === "zhd_admin") {
+        alert("ዋናውን Admin መለያ (zhd_admin) ማጥፋት አይቻልም።");
+        return;
+      }
+      if (!confirm(`ተጠቃሚ "${target.username}"ን ማጥፋት ይፈልጋሉ?`)) return;
+      state.users.splice(idx, 1);
+      saveState();
+      renderUsersTable();
+    }
+
+    function renderUsersTable() {
+      document.getElementById("usersTableBody").innerHTML = state.users.map((u, i) => `
+        <tr>
+          <td><strong>${u.username}</strong></td>
+          <td><code>${u.password}</code></td>
+          <td>${u.zone}</td>
+          <td>${u.hospital}</td>
+          <td><span class="${u.active ? "badge-active" : "badge-disabled"}">${u.active ? "Active" : "Disabled"}</span></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn-secondary" style="padding:4px 8px;font-size:0.75rem;" onclick="toggleUserStatus(${i})">${u.active ? "አቦዝን" : "አንቃ"}</button>
+            ${u.username !== "zhd_admin" ? `<button type="button" class="btn-danger" style="padding:4px 8px;font-size:0.75rem;" onclick="deleteUser(${i})">አጥፋ</button>` : ""}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function addOrUpdateZoneEmail() {
+      if (!isCurrentUserAdmin()) return;
+      const z = document.getElementById("addZoneName").value.trim();
+      const em = document.getElementById("addZoneEmail").value.trim();
+      if (!z || !em) {
+        alert("እባክዎ የዞን ስም እና ኢሜይል ያስገቡ።");
+        return;
+      }
+      state.zoneEmails[z] = em;
+      saveState();
+      document.getElementById("addZoneName").value = "";
+      document.getElementById("addZoneEmail").value = "";
+      populateZoneDropdowns();
+      renderZoneEmailRows();
+    }
+
+    function renderZoneEmailRows() {
+      document.getElementById("zoneEmailRows").innerHTML = Object.entries(state.zoneEmails).map(([z, em]) => `
+        <div class="item-row" style="background:#fff;border:1px solid #e5e7eb;border-radius:6px;margin-bottom:6px;">
+          <div><strong>${z}</strong></div>
+          <div style="color:var(--primary-dark);">${em}</div>
+        </div>
+      `).join("");
+    }
+
+    function buildBiographicHtml() {
+      const b = state.biographic;
+      const profs = Object.entries(b.professions || {}).filter(([, v]) => Number(v) > 0);
+      return `
+        <ul class="preview-list">
+          <li><strong>ተቋም እና አድራሻ፡</strong> ${b.hospital || "-"} (${b.country || "-"} / ${b.region || "-"} / <strong>${b.zone || "-"}</strong> / ${b.woreda || "-"})</li>
+          <li><strong>የተሸፈነ ሕዝብ፡</strong> ${(Number(b.occupiedPop) || 0).toLocaleString()}</li>
+          <li><strong>ባለሙያዎች፡</strong> ${profs.length ? profs.map(([k, v]) => `${k} (${v})`).join(", ") : "አልተሞላም"}</li>
+          <li><strong>Private Client ባለሙያዎች፡</strong> ${b.privateClients || "የለም"}</li>
+        </ul>
+      `;
+    }
+
+    function collectReportPayload() {
+      const opdMedical = Number(document.getElementById("opdMedical").value) || 0;
+      const opdSurgical = Number(document.getElementById("opdSurgical").value) || 0;
+      const opdPeds = Number(document.getElementById("opdPeds").value) || 0;
+      const opdMaternal = Number(document.getElementById("opdMaternal").value) || 0;
+      const opdTotal = calcOpdTotal();
+      const medTotal = calcMedicineTotal();
+      const pharmTotal = calcPharmacyTotal();
+      const clinicReferralCount = Number(document.getElementById("clinicReferralCount").value) || 0;
+      const zone = state.biographic.zone || "Unassigned Zone";
+      const zoneEmail = state.zoneEmails[zone] || "";
+
+      return {
+        submittedBy: state.loggedInUser,
+        submittedAt: new Date().toISOString(),
+        zone,
+        zoneEmail,
+        biographic: state.biographic,
+        opd: { medical: opdMedical, surgical: opdSurgical, peds: opdPeds, maternal: opdMaternal, total: opdTotal },
+        medicines: state.medicines,
+        otherMedicines: state.otherMedicines,
+        medicineTotal: medTotal,
+        pharmacyScarcity: state.pharmacyScarcity,
+        pharmacyTotal: pharmTotal,
+        clinicReferralCount,
+        scarcityBlocks: state.scarcityBlocks
+      };
+    }
+
+    function renderReview() {
+      document.getElementById("submitConfirmation").classList.add("hidden");
+      document.getElementById("reviewActions").classList.remove("hidden");
+      const p = collectReportPayload();
+
+      const blocksHtml = p.scarcityBlocks.map((b, i) => `
+        <div style="padding:8px;background:#fff;border:1px solid #e5e7eb;border-radius:6px;margin-top:6px;">
+          <strong>ዝርዝር #${i + 1}:</strong>
+          <div>• ህመሙ ምንድነው? ${b.illness || "-"}</div>
+          <div>• የጎደለ መሣሪያ/ግብዓት: ${b.missingTool || "-"}</div>
+          <div>• ምን intervention ሊሰራ ነው? ${b.intervention || "-"}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("reviewContent").innerHTML = `
+        <div class="preview-section">
+          <h4>1. Biographic Data (ገጽ 1)</h4>
+          ${buildBiographicHtml()}
+        </div>
+        <div class="preview-section">
+          <h4>2. Hospital Service — የ 2 ሳምንት (ገጽ 2)</h4>
+          <ul class="preview-list">
+            <li><strong>OPD ድምር፡</strong> <strong>${p.opd.total}</strong> (Med: ${p.opd.medical}, Surg: ${p.opd.surgical}, Peds: ${p.opd.peds}, Mat: ${p.opd.maternal})</li>
+            <li><strong>መድኃኒቶች አጠቃላይ ድምር፡</strong> <strong>${p.medicineTotal}</strong></li>
+          </ul>
+        </div>
+        <div class="preview-section">
+          <h4>3. Service Scarcity (ገጽ 3)</h4>
+          <ul class="preview-list">
+            <li><strong>ወደ Private Pharmacy ድምር፡</strong> <strong>${p.pharmacyTotal}</strong> ታካሚ</li>
+            <li><strong>ወደ ግል ክሊኒክ የተላኩ ታካሚዎች፡</strong> <strong>${p.clinicReferralCount}</strong></li>
+          </ul>
+          ${blocksHtml}
+        </div>
+      `;
+    }
+
+    async function submitReportToZone() {
+      const payload = collectReportPayload();
+      const refId = "ZHD-" + Math.floor(100000 + Math.random() * 900000);
+      payload.referenceId = refId;
+
+      const subject = encodeURIComponent(`[${payload.zone}] 2-Week Hospital Service & Scarcity Report - ${payload.biographic.hospital || "Hospital"} (${refId})`);
+      const body = encodeURIComponent(
+        `Reference ID: ${refId}\n` +
+        `Zone: ${payload.zone}\n` +
+        `Hospital: ${payload.biographic.hospital || "-"}\n` +
+        `Submitted By: ${payload.submittedBy}\n` +
+        `OPD Total (2 wks): ${payload.opd.total}\n` +
+        `Medicine Stock Total: ${payload.medicineTotal}\n` +
+        `Private Pharmacy Referrals Total: ${payload.pharmacyTotal}\n` +
+        `Private Clinic Referrals: ${payload.clinicReferralCount}`
+      );
+      const mailtoLink = `mailto:${encodeURIComponent(payload.zoneEmail)}?subject=${subject}&body=${body}`;
+
+      let backendStatus = "Mailto Fallback ዝግጁ ነው";
+      if (state.appsScriptUrl) {
+        try {
+          await fetch(state.appsScriptUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          backendStatus = `ወደ Google Sheet እና ${payload.zoneEmail} በ Apps Script ተልኳል`;
+        } catch (err) {
+          backendStatus = "Apps Script መላክ አልተሳካም — Mailto ይጠቀሙ";
+        }
+      }
+
+      document.getElementById("reviewActions").classList.add("hidden");
+      const conf = document.getElementById("submitConfirmation");
+      conf.classList.remove("hidden");
+      conf.innerHTML = `
+        <h3>✓ ሪፖርቱ ተዘጋጅቷል (${refId})</h3>
+        <p style="margin-top:6px;">መድረሻ ዞን፡ <strong>${payload.zone}</strong></p>
+        <p style="margin-top:4px;font-size:0.9rem;">ሁኔታ፡ <strong>${backendStatus}</strong></p>
+        <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a href="${mailtoLink}" class="btn-success" style="text-decoration:none;padding:10px 16px;border-radius:8px;color:#fff;font-weight:600;">በኢሜይል ክፈት (Send via Email App)</a>
+          <button class="btn-primary" onclick="goToPage(2)">አዲስ የ 2 ሳምንት ሪፖርት ጀምር</button>
+        </div>
+      `;
+    }
+
+    loadState();
+    if (state.loggedInUser) enterApp();
+  </script>
+</body>
+</html>
