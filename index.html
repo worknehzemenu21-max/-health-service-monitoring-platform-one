@@ -267,7 +267,7 @@
       width: 100%;
       border-collapse: collapse;
       margin-top: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     th, td {
@@ -303,6 +303,14 @@
       color: #145a32;
     }
 
+    .report-modal-box {
+      margin-top: 14px;
+      border: 2px solid var(--primary);
+      background: #fff;
+      border-radius: 8px;
+      padding: 14px;
+    }
+
     .hidden { display: none !important; }
 
     @media (max-width: 720px) {
@@ -334,7 +342,7 @@
       <div id="pill-2" class="step-pill" onclick="goToPage(2)">ገጽ 2: Service</div>
       <div id="pill-3" class="step-pill" onclick="goToPage(3)">ገጽ 3: Scarcity</div>
       <div id="pill-4" class="step-pill" onclick="goToPage(4)">Review &amp; Submit</div>
-      <div id="pill-5" class="step-pill hidden" onclick="goToPage(5)">Admin &amp; Zone Mail</div>
+      <div id="pill-5" class="step-pill hidden" onclick="goToPage(5)">Admin &amp; Reports</div>
     </div>
 
     <!-- LOGIN VIEW -->
@@ -412,7 +420,7 @@
           <div id="professionList" style="border: 1px solid var(--border); border-radius: 8px; max-height: 320px; overflow-y: auto;"></div>
         </div>
 
-        <!-- 1.8 Private Client Professionals with Searchable Profession + Empty Box + Auto-Sum -->
+        <!-- 1.8 Private Client Professionals -->
         <div class="field-group">
           <label>1.8 በግል የሕክምና አገልግሎት (Private Client) ያላቸው ባለሙያዎች ብዛት በሙያ መደብ እና ዝርዝር</label>
           <div class="total-banner">
@@ -516,15 +524,19 @@
 
       <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--border);" />
 
+      <!-- 3.2 Auto-Sum based on number of Add More patient entries -->
       <div class="field-group">
-        <label for="clinicReferralCount">3.2 ሕመሙ በሐኪም ታውቆ ነገር ግን በ Diagnostic tool፣ በመድኃኒት ወይም በሌላ ምክንያት ከሆስፒታሉ ባለመኖሩ ወደ ግል ክሊኒክ የተላኩ ታካሚዎች ብዛት (Auto-Sum)</label>
-        <input type="number" min="0" id="clinicReferralCount" class="qty-input" value="0" style="margin-top: 6px;" oninput="syncClinicCountManual()" />
+        <label>3.2 ሕመሙ በሐኪም ታውቆ ነገር ግን በ Diagnostic tool፣ በመድኃኒት ወይም በሌላ ምክንያት ከሆስፒታሉ ባለመኖሩ ወደ ግል ክሊኒክ የተላኩ ታካሚዎች ብዛት (Auto-Sum — በእያንዳንዱ Add More ታካሚ ቁጥር በራሱ ይደምራል)</label>
+        <div class="total-banner">
+          <span>ወደ ግል ክሊኒክ የተላኩ ታካሚዎች ጠቅላላ ብዛት (Auto-Sum)</span>
+          <span id="clinicReferralTotalBadge" class="val">1</span>
+        </div>
       </div>
 
       <div id="scarcityBlocksContainer"></div>
 
       <div style="margin-top: 10px;">
-        <button type="button" class="btn-primary" onclick="addScarcityBlock()">+ Add More (3ቱን ጥያቄዎች በድጋሚ ጨምር)</button>
+        <button type="button" class="btn-primary" onclick="addScarcityBlock()">+ Add More (ሌላ ታካሚ ጨምር — Auto-Sum ይጨምራል)</button>
       </div>
 
       <div class="btn-row">
@@ -536,24 +548,32 @@
     <!-- PAGE 4: REVIEW & SUBMIT -->
     <section id="page4View" class="card hidden">
       <h2 class="section-title">ማጠቃለያ እና ማረጋገጫ (Review &amp; Submit)</h2>
-      <p class="section-sub">ሪፖርቱ በተመደበው <strong>ዞን</strong> መሠረት ወደ ሚመለከተው <strong>የዞን ጤና መምሪያ ኢሜይል</strong> ይተላለፋል።</p>
+      <p class="section-sub">ሪፖርቱ በተመደበው <strong>ዞን</strong> መሠረት ወደ <strong>Admin የሪፖርት ቅጽ</strong> እና ወደ <strong>ዞን ጤና መምሪያ ኢሜይል</strong> ይተላለፋል።</p>
 
       <div id="reviewContent"></div>
       <div id="submitConfirmation" class="submitted-card hidden"></div>
 
       <div id="reviewActions" class="btn-row">
         <button class="btn-secondary" onclick="goToPage(3)">← Back / Edit</button>
-        <button class="btn-success" onclick="submitReportToZone()">Submit ወደ ዞን ጤና መምሪያ ላክ</button>
+        <button class="btn-success" onclick="submitReportToZone()">Submit ወደ Admin እና ዞን ጤና መምሪያ ላክ</button>
       </div>
     </section>
 
-    <!-- PAGE 5: ADMIN ONLY -->
+    <!-- PAGE 5: ADMIN ONLY — SUBMITTED REPORTS INBOX + CREDENTIALS + ZONE EMAIL -->
     <section id="page5View" class="card hidden">
-      <h2 class="section-title">አስተዳደር (Admin Only)፡ Username/Password መስጫ እና የዞን ኢሜይል</h2>
-      <p class="section-sub">ይህ ክፍል ለ Admin ብቻ የሚታይ ነው። ለተጠቃሚዎች Username እና Password መፍጠር፣ ማቦዘን ወይም ማጥፋት እንዲሁም የዞን ኢሜይል ማስተሳሰር ይቻላል።</p>
+      <h2 class="section-title">አስተዳደር (Admin Only)፡ የገቡ ሪፖርቶች ቅጽ፣ Username/Password እና የዞን ኢሜይል</h2>
+      <p class="section-sub">ተጠቃሚዎች Submit ያደረጓቸው ሪፖርቶች በቀጥታ እዚህ ቅጽ ውስጥ ይገባሉ። እንዲሁም Username/Password መፍጠር፣ ማቦዘን እና ማጥፋት ይችላሉ።</p>
 
+      <!-- A. Admin Submitted Reports Inbox -->
       <div class="preview-section">
-        <h4>ሀ. ለተጠቃሚ Username እና Password መፍጠር / መጨመር</h4>
+        <h4>ሀ. ከሆስፒታሎች የገቡ ሪፖርቶች (Submitted Reports Form Inbox)</h4>
+        <div id="adminReportsContainer"></div>
+        <div id="adminReportDetailModal" class="report-modal-box hidden"></div>
+      </div>
+
+      <!-- B. User Credential Management -->
+      <div class="preview-section">
+        <h4>ለ. ለተጠቃሚ Username እና Password መፍጠር / መጨመር / ማጥፋት</h4>
         <div class="grid-4">
           <div>
             <label for="newUserName">Username</label>
@@ -592,8 +612,9 @@
         </table>
       </div>
 
+      <!-- C. Zone Email Mapping -->
       <div class="preview-section">
-        <h4>ለ. የዞን ጤና መምሪያ ኢሜይል ማስተሳሰሪያ (Zone-to-Email Map)</h4>
+        <h4>ሐ. የዞን ጤና መምሪያ ኢሜይል ማስተሳሰሪያ (Zone-to-Email Map)</h4>
         <div id="zoneEmailRows"></div>
         <div class="grid-3" style="margin-top: 10px;">
           <input type="text" id="addZoneName" placeholder="አዲስ ዞን ስም (ለምሳሌ፡ Waghimra)" />
@@ -602,9 +623,10 @@
         </div>
       </div>
 
+      <!-- D. Google Apps Script Endpoint -->
       <div class="preview-section">
-        <h4>ሐ. Google Apps Script Web App URL</h4>
-        <label for="appsScriptUrl">Apps Script Web App URL (ባዶ ከሆነ <code>mailto:</code> አገናኝ በራስ-ሰር ይከፈታል)</label>
+        <h4>መ. Google Apps Script Web App URL</h4>
+        <label for="appsScriptUrl">Apps Script Web App URL (ባዶ ከሆነ የውስጥ Admin ቅጽ + <code>mailto:</code> ይሠራል)</label>
         <input type="text" id="appsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec"
           oninput="state.appsScriptUrl = this.value.trim(); saveState();" />
       </div>
@@ -664,6 +686,7 @@
         { username: "zhd_admin", password: "admin123", zone: "North Gondar", hospital: "Zonal Health Dept", role: "admin", active: true },
         { username: "hsp_sanja_01", password: "pass123", zone: "North Gondar", hospital: "Sanja Primary Hospital", role: "user", active: true }
       ],
+      submittedReports: [],
       biographic: {
         savedAt: null,
         country: "Ethiopia",
@@ -679,8 +702,7 @@
       medicines: {},
       otherMedicines: [],
       pharmacyScarcity: [{ medName: "", count: "" }],
-      clinicReferralCount: 0,
-      scarcityBlocks: [{ illness: "", missingTool: "", intervention: "", patientCount: "" }]
+      scarcityBlocks: [{ illness: "", missingTool: "", intervention: "" }]
     };
 
     function isCurrentUserAdmin() {
@@ -689,7 +711,7 @@
     }
 
     function loadState() {
-      const raw = localStorage.getItem("hsmrp_v5_state");
+      const raw = localStorage.getItem("hsmrp_v6_state");
       if (raw) {
         try {
           const p = JSON.parse(raw);
@@ -698,6 +720,7 @@
             ...p,
             zoneEmails: { ...state.zoneEmails, ...(p.zoneEmails || {}) },
             users: Array.isArray(p.users) && p.users.length ? p.users : state.users,
+            submittedReports: Array.isArray(p.submittedReports) ? p.submittedReports : [],
             biographic: {
               ...state.biographic,
               ...(p.biographic || {}),
@@ -705,7 +728,7 @@
               privateClientCounts: (p.biographic && p.biographic.privateClientCounts) || {}
             },
             pharmacyScarcity: Array.isArray(p.pharmacyScarcity) && p.pharmacyScarcity.length ? p.pharmacyScarcity : [{ medName: "", count: "" }],
-            scarcityBlocks: Array.isArray(p.scarcityBlocks) && p.scarcityBlocks.length ? p.scarcityBlocks : [{ illness: "", missingTool: "", intervention: "", patientCount: "" }]
+            scarcityBlocks: Array.isArray(p.scarcityBlocks) && p.scarcityBlocks.length ? p.scarcityBlocks : [{ illness: "", missingTool: "", intervention: "" }]
           };
         } catch (e) {}
       }
@@ -715,7 +738,7 @@
     }
 
     function saveState() {
-      localStorage.setItem("hsmrp_v5_state", JSON.stringify(state));
+      localStorage.setItem("hsmrp_v6_state", JSON.stringify(state));
     }
 
     function handleLogin() {
@@ -778,8 +801,8 @@
       renderOtherMedicines();
       renderPharmacyRows();
       renderScarcityBlocks();
-      document.getElementById("clinicReferralCount").value = state.clinicReferralCount || 0;
       if (isCurrentUserAdmin()) {
+        renderAdminReports();
         renderUsersTable();
         renderZoneEmailRows();
         document.getElementById("appsScriptUrl").value = state.appsScriptUrl || "";
@@ -806,6 +829,7 @@
       if (page === 4) renderReview();
       if (page === 5 && isCurrentUserAdmin()) {
         populateZoneDropdowns();
+        renderAdminReports();
         renderUsersTable();
         renderZoneEmailRows();
       }
@@ -906,7 +930,6 @@
       goToPage(2);
     }
 
-    /* 1.6 Professionals List + Auto-Sum */
     function calcProfessionTotal() {
       const sum = Object.values(state.biographic.professions || {}).reduce((s, v) => s + (Number(v) || 0), 0);
       document.getElementById("profTotalVal").textContent = sum.toLocaleString();
@@ -929,7 +952,6 @@
       }).join("") : `<div style="padding:12px;color:var(--muted);">ተዛማጅ ሙያ አልተገኘም።</div>`;
     }
 
-    /* 1.8 Private Client Professionals (Starts-With Search + Empty Box + Auto-Sum) */
     function calcPrivateProfessionTotal() {
       const sum = Object.values(state.biographic.privateClientCounts || {}).reduce((s, v) => s + (Number(v) || 0), 0);
       document.getElementById("privateProfTotalVal").textContent = sum.toLocaleString();
@@ -1077,29 +1099,18 @@
       return total;
     }
 
-    /* 3.2 Scarcity Blocks + Auto-Sum */
-    function recalcClinicAutoSum() {
-      const blockSum = state.scarcityBlocks.reduce((s, b) => s + (Number(b.patientCount) || 0), 0);
-      state.clinicReferralCount = blockSum;
-      const inp = document.getElementById("clinicReferralCount");
-      if (inp) inp.value = blockSum;
-      saveState();
-      return blockSum;
+    /* 3.2 Auto-Sum: each Add More patient block increments total automatically */
+    function getClinicReferralTotal() {
+      return state.scarcityBlocks.length;
     }
 
-    function syncClinicCountManual() {
-      const inp = document.getElementById("clinicReferralCount");
-      state.clinicReferralCount = Math.max(0, Number(inp.value) || 0);
-      saveState();
-    }
-
-    function onScarcityBlockCountInput(idx, rawVal) {
-      state.scarcityBlocks[idx].patientCount = rawVal === "" ? "" : Math.max(0, Number(rawVal) || 0);
-      recalcClinicAutoSum();
+    function updateClinicTotalBadge() {
+      const badge = document.getElementById("clinicReferralTotalBadge");
+      if (badge) badge.textContent = getClinicReferralTotal().toLocaleString();
     }
 
     function addScarcityBlock() {
-      state.scarcityBlocks.push({ illness: "", missingTool: "", intervention: "", patientCount: "" });
+      state.scarcityBlocks.push({ illness: "", missingTool: "", intervention: "" });
       saveState();
       renderScarcityBlocks();
     }
@@ -1107,15 +1118,16 @@
     function removeScarcityBlock(idx) {
       if (state.scarcityBlocks.length <= 1) return;
       state.scarcityBlocks.splice(idx, 1);
+      saveState();
       renderScarcityBlocks();
-      recalcClinicAutoSum();
     }
 
     function renderScarcityBlocks() {
+      updateClinicTotalBadge();
       document.getElementById("scarcityBlocksContainer").innerHTML = state.scarcityBlocks.map((blk, i) => `
         <div class="scarcity-block">
           <div class="scarcity-block-header">
-            <span>የእጥረት ዝርዝር #${i + 1}</span>
+            <span>ታካሚ / የእጥረት ዝርዝር #${i + 1}</span>
             ${state.scarcityBlocks.length > 1 ? `<button type="button" class="btn-danger" onclick="removeScarcityBlock(${i})">አስወግድ</button>` : ""}
           </div>
           <div class="field-group">
@@ -1126,14 +1138,9 @@
             <label>ምን ዓይነት የምርመራ መሣሪያ (Diagnosis tool) እና ሌሎች ግብዓቶች ጎደሉ?</label>
             <textarea oninput="state.scarcityBlocks[${i}].missingTool = this.value; saveState();" placeholder="የጎደለውን መሣሪያ ወይም ግብዓት ይጻፉ...">${blk.missingTool || ""}</textarea>
           </div>
-          <div class="field-group">
+          <div class="field-group" style="margin-bottom:0;">
             <label>ምን intervention ሊሰራ ነው?</label>
             <textarea oninput="state.scarcityBlocks[${i}].intervention = this.value; saveState();" placeholder="ሊሰራ የሚገባውን intervention ይጻፉ...">${blk.intervention || ""}</textarea>
-          </div>
-          <div class="field-group" style="margin-bottom:0;">
-            <label>የታካሚ ብዛት (ወደ 3.2 Auto-Sum ይደምራል)</label>
-            <input type="number" min="0" class="qty-input" placeholder="0" value="${blk.patientCount === "" || blk.patientCount === undefined ? "" : blk.patientCount}"
-              oninput="onScarcityBlockCountInput(${i}, this.value)" />
           </div>
         </div>
       `).join("");
@@ -1234,6 +1241,91 @@
       `).join("");
     }
 
+    /* Admin Submitted Reports Form Inbox */
+    function renderAdminReports() {
+      const container = document.getElementById("adminReportsContainer");
+      if (!container) return;
+      if (!state.submittedReports.length) {
+        container.innerHTML = `<p style="color:var(--muted);font-size:0.88rem;">እስካሁን ከተጠቃሚዎች Submit የተደረገ ሪፖርት የለም።</p>`;
+        return;
+      }
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Ref ID</th>
+              <th>ቀን</th>
+              <th>ተጠቃሚ</th>
+              <th>ዞን / ሆስፒታል</th>
+              <th>OPD ድምር</th>
+              <th>3.2 ክሊኒክ ሪፈራል</th>
+              <th>ቅጽ እይ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.submittedReports.map((rep, i) => `
+              <tr>
+                <td><strong>${rep.referenceId}</strong></td>
+                <td>${new Date(rep.submittedAt).toLocaleDateString("am-ET")}</td>
+                <td>${rep.submittedBy}</td>
+                <td>${rep.zone} — ${rep.biographic.hospital || "-"}</td>
+                <td>${rep.opd.total}</td>
+                <td>${rep.clinicReferralCount}</td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="btn-primary" style="padding:4px 9px;font-size:0.75rem;" onclick="viewSubmittedReportForm(${i})">ቅጹን ክፈት</button>
+                  <button type="button" class="btn-danger" style="padding:4px 8px;font-size:0.75rem;" onclick="deleteSubmittedReport(${i})">✕</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function viewSubmittedReportForm(idx) {
+      const r = state.submittedReports[idx];
+      const modal = document.getElementById("adminReportDetailModal");
+      if (!r || !modal) return;
+
+      const profs = Object.entries(r.biographic.professions || {}).filter(([, v]) => Number(v) > 0).map(([k, v]) => `${k}: ${v}`).join(", ") || "የለም";
+      const privs = Object.entries(r.biographic.privateClientCounts || {}).filter(([, v]) => Number(v) > 0).map(([k, v]) => `${k}: ${v}`).join(", ") || "የለም";
+      const meds = Object.entries(r.medicines || {}).filter(([, v]) => Number(v) > 0).map(([k, v]) => `${k}: ${v}`).join(", ") || "የለም";
+      const pharmList = (r.pharmacyScarcity || []).filter(p => p.medName || Number(p.count) > 0).map(p => `${p.medName || "መድኃኒት"} (${Number(p.count) || 0} ታካሚ)`).join("; ") || "የለም";
+      const clinicCases = (r.scarcityBlocks || []).map((b, i) => `
+        <div style="padding:6px 8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;margin-top:5px;">
+          <strong>ታካሚ #${i + 1}:</strong> ህመም: ${b.illness || "-"} | የጎደለ መሣሪያ: ${b.missingTool || "-"} | Intervention: ${b.intervention || "-"}
+        </div>
+      `).join("");
+
+      modal.classList.remove("hidden");
+      modal.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h4 style="color:var(--primary-dark);">ሙሉ የሪፖርት ቅጽ — ${r.referenceId} (${r.biographic.hospital || "-"})</h4>
+          <button type="button" class="btn-secondary" style="padding:4px 10px;font-size:0.78rem;" onclick="document.getElementById('adminReportDetailModal').classList.add('hidden')">ዝጋ ✕</button>
+        </div>
+        <ul class="preview-list">
+          <li><strong>የላከው ተጠቃሚ፡</strong> ${r.submittedBy} | <strong>ቀን፡</strong> ${new Date(r.submittedAt).toLocaleString("am-ET")}</li>
+          <li><strong>ዞን / ወረዳ / ሆስፒታል፡</strong> ${r.zone} / ${r.biographic.woreda || "-"} / ${r.biographic.hospital || "-"}</li>
+          <li><strong>የተሸፈነ ሕዝብ፡</strong> ${r.biographic.occupiedPop || 0}</li>
+          <li><strong>ባለሙያዎች (1.6 ድምር ${r.professionTotal})፡</strong> ${profs}</li>
+          <li><strong>Private Client ባለሙያዎች (1.8 ድምር ${r.privateClientTotal})፡</strong> ${privs} (${r.biographic.privateClients || "-"})</li>
+          <li><strong>OPD ታካሚዎች (2 ሳምንት)፡</strong> ድምር ${r.opd.total} (Med: ${r.opd.medical}, Surg: ${r.opd.surgical}, Peds: ${r.opd.peds}, Mat: ${r.opd.maternal})</li>
+          <li><strong>መድኃኒቶች (ድምር ${r.medicineTotal})፡</strong> ${meds}</li>
+          <li><strong>ወደ Private Pharmacy (ድምር ${r.pharmacyTotal})፡</strong> ${pharmList}</li>
+          <li><strong>ወደ ግል ክሊኒክ የተላኩ ታካሚዎች (3.2 Auto-Sum)፡</strong> <strong>${r.clinicReferralCount}</strong></li>
+        </ul>
+        ${clinicCases}
+      `;
+    }
+
+    function deleteSubmittedReport(idx) {
+      if (!confirm("ይህን የገባ ሪፖርት ማጥፋት ይፈልጋሉ?")) return;
+      state.submittedReports.splice(idx, 1);
+      saveState();
+      renderAdminReports();
+      document.getElementById("adminReportDetailModal").classList.add("hidden");
+    }
+
     function buildBiographicHtml() {
       const b = state.biographic;
       const profTotal = calcProfessionTotal();
@@ -1259,7 +1351,7 @@
       const opdTotal = calcOpdTotal();
       const medTotal = calcMedicineTotal();
       const pharmTotal = calcPharmacyTotal();
-      const clinicReferralCount = Number(document.getElementById("clinicReferralCount").value) || 0;
+      const clinicReferralCount = getClinicReferralTotal();
       const zone = state.biographic.zone || "Unassigned Zone";
       const zoneEmail = state.zoneEmails[zone] || "";
 
@@ -1268,17 +1360,17 @@
         submittedAt: new Date().toISOString(),
         zone,
         zoneEmail,
-        biographic: state.biographic,
+        biographic: JSON.parse(JSON.stringify(state.biographic)),
         professionTotal: calcProfessionTotal(),
         privateClientTotal: calcPrivateProfessionTotal(),
         opd: { medical: opdMedical, surgical: opdSurgical, peds: opdPeds, maternal: opdMaternal, total: opdTotal },
-        medicines: state.medicines,
-        otherMedicines: state.otherMedicines,
+        medicines: JSON.parse(JSON.stringify(state.medicines)),
+        otherMedicines: JSON.parse(JSON.stringify(state.otherMedicines)),
         medicineTotal: medTotal,
-        pharmacyScarcity: state.pharmacyScarcity,
+        pharmacyScarcity: JSON.parse(JSON.stringify(state.pharmacyScarcity)),
         pharmacyTotal: pharmTotal,
         clinicReferralCount,
-        scarcityBlocks: state.scarcityBlocks
+        scarcityBlocks: JSON.parse(JSON.stringify(state.scarcityBlocks))
       };
     }
 
@@ -1289,7 +1381,7 @@
 
       const blocksHtml = p.scarcityBlocks.map((b, i) => `
         <div style="padding:8px;background:#fff;border:1px solid #e5e7eb;border-radius:6px;margin-top:6px;">
-          <strong>ዝርዝር #${i + 1} (${Number(b.patientCount) || 0} ታካሚ):</strong>
+          <strong>ታካሚ #${i + 1}:</strong>
           <div>• ህመሙ ምንድነው? ${b.illness || "-"}</div>
           <div>• የጎደለ መሣሪያ/ግብዓት: ${b.missingTool || "-"}</div>
           <div>• ምን intervention ሊሰራ ነው? ${b.intervention || "-"}</div>
@@ -1312,7 +1404,7 @@
           <h4>3. Service Scarcity (ገጽ 3)</h4>
           <ul class="preview-list">
             <li><strong>ወደ Private Pharmacy ድምር፡</strong> <strong>${p.pharmacyTotal}</strong> ታካሚ</li>
-            <li><strong>ወደ ግል ክሊኒክ የተላኩ ታካሚዎች (3.2 Auto-Sum)፡</strong> <strong>${p.clinicReferralCount}</strong></li>
+            <li><strong>ወደ ግል ክሊኒክ የተላኩ ታካሚዎች (3.2 Auto-Sum)፡</strong> <strong>${p.clinicReferralCount}</strong> ታካሚ</li>
           </ul>
           ${blocksHtml}
         </div>
@@ -1323,6 +1415,10 @@
       const payload = collectReportPayload();
       const refId = "ZHD-" + Math.floor(100000 + Math.random() * 900000);
       payload.referenceId = refId;
+
+      /* Save directly into Admin's Submitted Reports Form Inbox */
+      state.submittedReports.unshift(payload);
+      saveState();
 
       const subject = encodeURIComponent(`[${payload.zone}] 2-Week Hospital Service & Scarcity Report - ${payload.biographic.hospital || "Hospital"} (${refId})`);
       const body = encodeURIComponent(
@@ -1339,7 +1435,7 @@
       );
       const mailtoLink = `mailto:${encodeURIComponent(payload.zoneEmail)}?subject=${subject}&body=${body}`;
 
-      let backendStatus = "Mailto Fallback ዝግጁ ነው";
+      let backendStatus = "ወደ Admin የሪፖርት ቅጽ (Admin Inbox) በተሳካ ሁኔታ ገብቷል";
       if (state.appsScriptUrl) {
         try {
           await fetch(state.appsScriptUrl, {
@@ -1348,9 +1444,9 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           });
-          backendStatus = `ወደ Google Sheet እና ${payload.zoneEmail} በ Apps Script ተልኳል`;
+          backendStatus = `ወደ Admin ቅጽ + Google Sheet እና ${payload.zoneEmail} ተልኳል`;
         } catch (err) {
-          backendStatus = "Apps Script መላክ አልተሳካም — Mailto ይጠቀሙ";
+          backendStatus = "ወደ Admin ቅጽ ገብቷል (ለኢሜይል ከታች ያለውን ቁልፍ ይጫኑ)";
         }
       }
 
@@ -1358,11 +1454,11 @@
       const conf = document.getElementById("submitConfirmation");
       conf.classList.remove("hidden");
       conf.innerHTML = `
-        <h3>✓ ሪፖርቱ ተዘጋጅቷል (${refId})</h3>
+        <h3>✓ ሪፖርቱ ወደ Admin ቅጽ ተመዝግቧል (${refId})</h3>
         <p style="margin-top:6px;">መድረሻ ዞን፡ <strong>${payload.zone}</strong></p>
         <p style="margin-top:4px;font-size:0.9rem;">ሁኔታ፡ <strong>${backendStatus}</strong></p>
         <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <a href="${mailtoLink}" class="btn-success" style="text-decoration:none;padding:10px 16px;border-radius:8px;color:#fff;font-weight:600;">በኢሜይል ክፈት (Send via Email App)</a>
+          <a href="${mailtoLink}" class="btn-success" style="text-decoration:none;padding:10px 16px;border-radius:8px;color:#fff;font-weight:600;">በኢሜይልም ላክ (Send via Email App)</a>
           <button class="btn-primary" onclick="goToPage(2)">አዲስ የ 2 ሳምንት ሪፖርት ጀምር</button>
         </div>
       `;
