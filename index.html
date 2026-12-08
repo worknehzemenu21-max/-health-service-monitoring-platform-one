@@ -553,28 +553,24 @@
     <!-- PAGE 4: REVIEW & SUBMIT -->
     <section id="page4View" class="card hidden">
       <h2 class="section-title">ማጠቃለያ እና ማረጋገጫ (Review &amp; Submit)</h2>
-      <p class="section-sub">ሪፖርቱ በተመደበው <strong>ዞን</strong> መሠረት ወደ <strong>Admin Spreadsheet ቅጽ</strong> እና ወደ <strong>ዞን ጤና መምሪያ ኢሜይል</strong> ይተላለፋል።</p>
+      <p class="section-sub">ሪፖርቱ በቀጥታ ወደ <strong>Google Sheet Spreadsheet</strong> እና ወደ <strong>Admin Spreadsheet ቅጽ</strong> ይተላለፋል።</p>
 
       <div id="reviewContent"></div>
       <div id="submitConfirmation" class="submitted-card hidden"></div>
 
       <div id="reviewActions" class="btn-row">
         <button class="btn-secondary" onclick="goToPage(3)">← Back / Edit</button>
-        <button class="btn-success" onclick="submitReportToZone()">Submit ወደ Admin Spreadsheet እና ዞን ላክ</button>
+        <button class="btn-success" onclick="submitReportToZone()">Submit ወደ Google Sheet እና Admin ላክ</button>
       </div>
     </section>
 
-    <!-- PAGE 5: ADMIN & REPORTS (PLATFORM OWNER + ZONE ADMIN) -->
+    <!-- PAGE 5: ADMIN & REPORTS -->
     <section id="page5View" class="card hidden">
-      <h2 id="adminPageTitle" class="section-title">አስተዳደር፡ የሆስፒታሎች Spreadsheet ሪፖርት፣ Username/Password እና ዞን ኢሜይል</h2>
+      <h2 id="adminPageTitle" class="section-title">አስተዳደር፡ የሆስፒታሎች Spreadsheet ሪፖርት፣ Username/Password እና Google Sheet</h2>
       <p id="adminPageSub" class="section-sub">ሁሉም ሆስፒታሎች በአንድ Spreadsheet ውስጥ ይታያሉ፤ ከእያንዳንዱ ፊት ለፊት <strong>Detail</strong> ቁልፍ በመጫን ሙሉ ዝርዝሩን ማየት ይቻላል።</p>
 
-      <!-- Platform Owner Only: Manage Zonal Health Department Admins -->
       <div id="ownerZoneAdminsSection" class="preview-section hidden">
         <h4>የመድረኩ ባለቤት (Platform Owner)፡ የዞን ጤና መምሪያ Admin መለያዎች (Zone Admins)</h4>
-        <p style="font-size:0.83rem;color:var(--muted);margin-bottom:10px;">
-          ለእያንዳንዱ ዞን የሚመራ Zone Admin Username እና Password እዚህ ይፈጥራሉ። የዞን Admin ሲገባ የዞኑን ሪፖርቶች እና የሆስፒታል ተጠቃሚዎችን ያስተዳድራል።
-        </p>
         <div class="grid-4">
           <div>
             <label for="newZoneAdminUser">Zone Admin Username</label>
@@ -615,14 +611,12 @@
         </div>
       </div>
 
-      <!-- A. Spreadsheet View with Detail Button -->
       <div class="preview-section">
         <h4>ሀ. የሆስፒታሎች ሪፖርት Spreadsheet (ወደታች ሆስፒታሎች፣ ወደጎን የሪፖርት ቁጥሮች)</h4>
         <div id="adminReportsContainer"></div>
         <div id="adminReportDetailModal" class="report-modal-box hidden"></div>
       </div>
 
-      <!-- B. Hospital User Credential Management (For Zone Admin & Owner) -->
       <div class="preview-section">
         <h4>ለ. ለሆስፒታል ተጠቃሚዎች Username እና Password መፍጠር / መጨመር / ማጥፋት</h4>
         <div class="grid-4">
@@ -665,7 +659,6 @@
         </div>
       </div>
 
-      <!-- C. Zone Email Mapping -->
       <div class="preview-section">
         <h4>ሐ. የዞን ጤና መምሪያ ኢሜይል ማስተሳሰሪያ (Zone-to-Email Map)</h4>
         <div id="zoneEmailRows"></div>
@@ -676,10 +669,9 @@
         </div>
       </div>
 
-      <!-- D. Google Apps Script Endpoint -->
       <div class="preview-section">
-        <h4>መ. Google Apps Script Web App URL</h4>
-        <label for="appsScriptUrl">Apps Script Web App URL (ባዶ ከሆነ የውስጥ Admin Spreadsheet + <code>mailto:</code> ይሠራል)</label>
+        <h4>መ. Google Apps Script Web App URL (ወደ Google Sheet መላኪያ)</h4>
+        <label for="appsScriptUrl">የ Apps Script Web App URL እዚህ ይለጥፉ</label>
         <input type="text" id="appsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec"
           oninput="state.appsScriptUrl = this.value.trim(); saveState();" />
       </div>
@@ -778,7 +770,7 @@
     }
 
     function loadState() {
-      const raw = localStorage.getItem("hsmrp_v8_state");
+      const raw = localStorage.getItem("hsmrp_v9_state");
       if (raw) {
         try {
           const p = JSON.parse(raw);
@@ -808,7 +800,7 @@
     }
 
     function saveState() {
-      localStorage.setItem("hsmrp_v8_state", JSON.stringify(state));
+      localStorage.setItem("hsmrp_v9_state", JSON.stringify(state));
     }
 
     function handleLogin() {
@@ -857,7 +849,7 @@
       document.getElementById("ownerZoneAdminsSection").classList.toggle("hidden", !owner);
       const curUser = getCurrentUserObj();
       if (owner) {
-        document.getElementById("adminPageTitle").textContent = "የመድረኩ ባለቤት (Platform Owner)፡ የዞን Admin-ዎች፣ Spreadsheet ሪፖርቶች እና መቼቶች";
+        document.getElementById("adminPageTitle").textContent = "የመድረኩ ባለቤት (Platform Owner)፡ የዞን Admin-ዎች፣ Spreadsheet ሪፖርቶች እና Google Sheet";
         document.getElementById("adminPageSub").textContent = "ለዞን ጤና መምሪያ Admin-ዎች Username/Password ይፍጠሩ፣ የሁሉንም ዞኖች ሪፖርት በ Spreadsheet + Detail ይመልከቱ።";
       } else if (admin) {
         const zName = curUser ? curUser.zone : "";
@@ -1242,7 +1234,6 @@
       `).join("");
     }
 
-    /* Platform Owner: Zone Admin Management */
     function generateZoneAdminPassword() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789@#";
       let pass = "";
@@ -1300,7 +1291,6 @@
       `).join("") : `<tr><td colspan="6" style="color:var(--muted);">የተፈጠረ Zone Admin የለም።</td></tr>`;
     }
 
-    /* Hospital Users Management (Scoped to Zone Admin's zone if not Platform Owner) */
     function generateTempPassword() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789@#";
       let pass = "";
@@ -1406,7 +1396,6 @@
       `).join("");
     }
 
-    /* Admin Spreadsheet: Filtered by Zone for Zone Admin, All Zones for Platform Owner */
     function renderAdminReports() {
       const container = document.getElementById("adminReportsContainer");
       if (!container) return;
@@ -1614,7 +1603,7 @@
       );
       const mailtoLink = `mailto:${encodeURIComponent(payload.zoneEmail)}?subject=${subject}&body=${body}`;
 
-      let backendStatus = "ወደ Admin Spreadsheet በተሳካ ሁኔታ ገብቷል";
+      let backendStatus = "ወደ Admin Spreadsheet ተመዝግቧል (Google Sheet URL ገና አልተሞላም)";
       if (state.appsScriptUrl) {
         try {
           await fetch(state.appsScriptUrl, {
@@ -1623,9 +1612,9 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           });
-          backendStatus = `ወደ Admin Spreadsheet + Google Sheet እና ${payload.zoneEmail} ተልኳል`;
+          backendStatus = "በቀጥታ ወደ Google Sheet Spreadsheet እና ወደ Admin Spreadsheet ተልኳል";
         } catch (err) {
-          backendStatus = "ወደ Admin Spreadsheet ገብቷል (ለኢሜይል ከታች ያለውን ቁልፍ ይጫኑ)";
+          backendStatus = "ወደ Admin Spreadsheet ተመዝግቧል፤ Google Sheet መላክን እንደገና ይሞክሩ";
         }
       }
 
@@ -1633,7 +1622,7 @@
       const conf = document.getElementById("submitConfirmation");
       conf.classList.remove("hidden");
       conf.innerHTML = `
-        <h3>✓ ሪፖርቱ ወደ Admin Spreadsheet ተመዝግቧል (${refId})</h3>
+        <h3>✓ ሪፖርቱ ተልኳል (${refId})</h3>
         <p style="margin-top:6px;">መድረሻ ዞን፡ <strong>${payload.zone}</strong></p>
         <p style="margin-top:4px;font-size:0.9rem;">ሁኔታ፡ <strong>${backendStatus}</strong></p>
         <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
