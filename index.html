@@ -145,7 +145,7 @@
       border: 1px solid #9ec5c5;
       padding: 12px;
       border-radius: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .item-row {
@@ -162,17 +162,18 @@
     .total-banner {
       background: var(--primary-light);
       border-left: 4px solid var(--primary);
-      padding: 12px 15px;
+      padding: 11px 14px;
       border-radius: 7px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 700;
-      margin-top: 12px;
+      margin-top: 8px;
+      margin-bottom: 10px;
     }
 
     .total-banner span.val {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       color: var(--primary-dark);
       background: #fff;
       padding: 4px 14px;
@@ -327,7 +328,7 @@
   </header>
 
   <div class="container">
-    <!-- Stepper (Admin & Zone Mail tab shows ONLY for Admin) -->
+    <!-- Stepper -->
     <div id="stepper" class="stepper">
       <div id="pill-1" class="step-pill active" onclick="goToPage(1)">ገጽ 1: Biographic</div>
       <div id="pill-2" class="step-pill" onclick="goToPage(2)">ገጽ 2: Service</div>
@@ -353,7 +354,7 @@
       </div>
 
       <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 12px;">
-        * Admin መለያ፡ Username = <code>zhd_admin</code> | Password = <code>admin123</code> (የተለመደ ተጠቃሚ ወደ Admin ክፍል መግባት አይችልም)።
+        * Admin መለያ፡ Username = <code>zhd_admin</code> | Password = <code>admin123</code>
       </p>
 
       <button class="btn-primary" onclick="handleLogin()">ግባ (Login)</button>
@@ -397,8 +398,13 @@
           </div>
         </div>
 
+        <!-- 1.6 Professionals with Auto-Sum -->
         <div class="field-group">
           <label>1.6 የጤና ባለሙያዎች ብዛት በሙያ ዘርፍ (ከፊት ለፊት ቁጥር ያስገቡ)</label>
+          <div class="total-banner">
+            <span>Total Number of Professionals (Auto-Sum)</span>
+            <span id="profTotalVal" class="val">0</span>
+          </div>
           <div class="search-box">
             <label for="searchProf">የሙያ ዘርፍ ፈልግ (በሚጀምር ፊደል/ቃል ያጣራል)</label>
             <input type="text" id="searchProf" placeholder="ፊደል ያስገቡ..." oninput="renderProfessions()" />
@@ -406,9 +412,20 @@
           <div id="professionList" style="border: 1px solid var(--border); border-radius: 8px; max-height: 320px; overflow-y: auto;"></div>
         </div>
 
+        <!-- 1.8 Private Client Professionals with Searchable Profession + Empty Box + Auto-Sum -->
         <div class="field-group">
-          <label for="bioPrivateClients">1.8 በግል የሕክምና አገልግሎት (Private Client) ያላቸው ባለሙያዎች ስም እና ደረጃ/ቦታ</label>
-          <textarea id="bioPrivateClients" placeholder="ስም፣ የሙያ ዘርፍ እና የሥራ ቦታ/ደረጃ በዝርዝር ያስገቡ..."></textarea>
+          <label>1.8 በግል የሕክምና አገልግሎት (Private Client) ያላቸው ባለሙያዎች ብዛት በሙያ መደብ እና ዝርዝር</label>
+          <div class="total-banner">
+            <span>Total Private Client Professionals (Auto-Sum)</span>
+            <span id="privateProfTotalVal" class="val">0</span>
+          </div>
+          <div class="search-box">
+            <label for="searchPrivateProf">የሙያ መደብ ፈልግ (spelling ሲያስገቡ በዚያ የሚጀምሩ የሙያ መደቦች ይመጣሉ)</label>
+            <input type="text" id="searchPrivateProf" placeholder="የሙያ መደብ ፊደል ያስገቡ..." oninput="renderPrivateProfessions()" />
+          </div>
+          <div id="privateProfessionList" style="border: 1px solid var(--border); border-radius: 8px; max-height: 280px; overflow-y: auto; margin-bottom: 10px;"></div>
+          <label for="bioPrivateClients">ተጨማሪ የባለሙያዎች ስም / ደረጃ / የሥራ ቦታ ማስታወሻ</label>
+          <textarea id="bioPrivateClients" placeholder="ስም፣ የሙያ መደብ እና የሥራ ቦታ/ደረጃ ያስገቡ..."></textarea>
         </div>
 
         <div class="btn-row">
@@ -500,8 +517,8 @@
       <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--border);" />
 
       <div class="field-group">
-        <label for="clinicReferralCount">3.2 ሕመሙ በሐኪም ታውቆ ነገር ግን በ Diagnostic tool፣ በመድኃኒት ወይም በሌላ ምክንያት ከሆስፒታሉ ባለመኖሩ ወደ ግል ክሊኒክ የተላኩ ታካሚዎች ብዛት</label>
-        <input type="number" min="0" id="clinicReferralCount" class="qty-input" value="0" style="margin-top: 6px;" />
+        <label for="clinicReferralCount">3.2 ሕመሙ በሐኪም ታውቆ ነገር ግን በ Diagnostic tool፣ በመድኃኒት ወይም በሌላ ምክንያት ከሆስፒታሉ ባለመኖሩ ወደ ግል ክሊኒክ የተላኩ ታካሚዎች ብዛት (Auto-Sum)</label>
+        <input type="number" min="0" id="clinicReferralCount" class="qty-input" value="0" style="margin-top: 6px;" oninput="syncClinicCountManual()" />
       </div>
 
       <div id="scarcityBlocksContainer"></div>
@@ -530,7 +547,7 @@
       </div>
     </section>
 
-    <!-- PAGE 5: ADMIN ONLY — USER CREDENTIALS & ZONE EMAIL ROUTING -->
+    <!-- PAGE 5: ADMIN ONLY -->
     <section id="page5View" class="card hidden">
       <h2 class="section-title">አስተዳደር (Admin Only)፡ Username/Password መስጫ እና የዞን ኢሜይል</h2>
       <p class="section-sub">ይህ ክፍል ለ Admin ብቻ የሚታይ ነው። ለተጠቃሚዎች Username እና Password መፍጠር፣ ማቦዘን ወይም ማጥፋት እንዲሁም የዞን ኢሜይል ማስተሳሰር ይቻላል።</p>
@@ -656,12 +673,14 @@
         hospital: "",
         occupiedPop: 0,
         professions: {},
+        privateClientCounts: {},
         privateClients: ""
       },
       medicines: {},
       otherMedicines: [],
       pharmacyScarcity: [{ medName: "", count: "" }],
-      scarcityBlocks: [{ illness: "", missingTool: "", intervention: "" }]
+      clinicReferralCount: 0,
+      scarcityBlocks: [{ illness: "", missingTool: "", intervention: "", patientCount: "" }]
     };
 
     function isCurrentUserAdmin() {
@@ -670,7 +689,7 @@
     }
 
     function loadState() {
-      const raw = localStorage.getItem("hsmrp_v4_state");
+      const raw = localStorage.getItem("hsmrp_v5_state");
       if (raw) {
         try {
           const p = JSON.parse(raw);
@@ -679,9 +698,14 @@
             ...p,
             zoneEmails: { ...state.zoneEmails, ...(p.zoneEmails || {}) },
             users: Array.isArray(p.users) && p.users.length ? p.users : state.users,
-            biographic: { ...state.biographic, ...(p.biographic || {}) },
+            biographic: {
+              ...state.biographic,
+              ...(p.biographic || {}),
+              professions: (p.biographic && p.biographic.professions) || {},
+              privateClientCounts: (p.biographic && p.biographic.privateClientCounts) || {}
+            },
             pharmacyScarcity: Array.isArray(p.pharmacyScarcity) && p.pharmacyScarcity.length ? p.pharmacyScarcity : [{ medName: "", count: "" }],
-            scarcityBlocks: Array.isArray(p.scarcityBlocks) && p.scarcityBlocks.length ? p.scarcityBlocks : [{ illness: "", missingTool: "", intervention: "" }]
+            scarcityBlocks: Array.isArray(p.scarcityBlocks) && p.scarcityBlocks.length ? p.scarcityBlocks : [{ illness: "", missingTool: "", intervention: "", patientCount: "" }]
           };
         } catch (e) {}
       }
@@ -691,7 +715,7 @@
     }
 
     function saveState() {
-      localStorage.setItem("hsmrp_v4_state", JSON.stringify(state));
+      localStorage.setItem("hsmrp_v5_state", JSON.stringify(state));
     }
 
     function handleLogin() {
@@ -747,10 +771,14 @@
       populateZoneDropdowns();
       hydrateBiographic();
       renderProfessions();
+      renderPrivateProfessions();
+      calcProfessionTotal();
+      calcPrivateProfessionTotal();
       renderMedicines();
       renderOtherMedicines();
       renderPharmacyRows();
       renderScarcityBlocks();
+      document.getElementById("clinicReferralCount").value = state.clinicReferralCount || 0;
       if (isCurrentUserAdmin()) {
         renderUsersTable();
         renderZoneEmailRows();
@@ -845,17 +873,23 @@
       document.getElementById("bioFormContainer").classList.remove("hidden");
       hydrateBiographic();
       renderProfessions();
+      renderPrivateProfessions();
+      calcProfessionTotal();
+      calcPrivateProfessionTotal();
     }
 
     function clearBiographic() {
       if (!confirm("የ 6 ወር Biographic መረጃን ማጥፋት ይፈልጋሉ?")) return;
       state.biographic = {
         savedAt: null, country: "Ethiopia", region: "", zone: Object.keys(state.zoneEmails)[0] || "",
-        woreda: "", hospital: "", occupiedPop: 0, professions: {}, privateClients: ""
+        woreda: "", hospital: "", occupiedPop: 0, professions: {}, privateClientCounts: {}, privateClients: ""
       };
       saveState();
       hydrateBiographic();
       renderProfessions();
+      renderPrivateProfessions();
+      calcProfessionTotal();
+      calcPrivateProfessionTotal();
       refreshBiographicLock();
     }
 
@@ -872,13 +906,55 @@
       goToPage(2);
     }
 
+    /* 1.6 Professionals List + Auto-Sum */
+    function calcProfessionTotal() {
+      const sum = Object.values(state.biographic.professions || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+      document.getElementById("profTotalVal").textContent = sum.toLocaleString();
+      return sum;
+    }
+
     function renderProfessions() {
       const q = (document.getElementById("searchProf").value || "").trim().toLowerCase();
       const filtered = PROFESSIONS.filter(p => p.toLowerCase().startsWith(q));
       document.getElementById("professionList").innerHTML = filtered.length ? filtered.map(p => {
-        const v = state.biographic.professions[p] || 0;
-        return `<div class="item-row"><span>${p}</span><input type="number" min="0" class="qty-input" value="${v}" onchange="state.biographic.professions[decodeURIComponent('${encodeURIComponent(p)}')] = Math.max(0, Number(this.value)||0); saveState();" /></div>`;
+        const v = state.biographic.professions[p];
+        const disp = (v === undefined || v === "") ? "" : v;
+        return `
+          <div class="item-row">
+            <span>${p}</span>
+            <input type="number" min="0" class="qty-input" placeholder="0" value="${disp}"
+              oninput="state.biographic.professions[decodeURIComponent('${encodeURIComponent(p)}')] = this.value === '' ? '' : Math.max(0, Number(this.value)||0); saveState(); calcProfessionTotal();" />
+          </div>
+        `;
       }).join("") : `<div style="padding:12px;color:var(--muted);">ተዛማጅ ሙያ አልተገኘም።</div>`;
+    }
+
+    /* 1.8 Private Client Professionals (Starts-With Search + Empty Box + Auto-Sum) */
+    function calcPrivateProfessionTotal() {
+      const sum = Object.values(state.biographic.privateClientCounts || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+      document.getElementById("privateProfTotalVal").textContent = sum.toLocaleString();
+      return sum;
+    }
+
+    function renderPrivateProfessions() {
+      const q = (document.getElementById("searchPrivateProf").value || "").trim().toLowerCase();
+      if (!q) {
+        document.getElementById("privateProfessionList").innerHTML =
+          `<div style="padding:12px;color:var(--muted);">የሙያ መደብ ለማየት ከላይ የመጀመሪያ ፊደል (spelling) ያስገቡ (ለምሳሌ፡ N, G, L, P)።</div>`;
+        return;
+      }
+      const filtered = PROFESSIONS.filter(p => p.toLowerCase().startsWith(q));
+      document.getElementById("privateProfessionList").innerHTML = filtered.length ? filtered.map(p => {
+        const v = state.biographic.privateClientCounts[p];
+        const disp = (v === undefined || v === "") ? "" : v;
+        return `
+          <div class="item-row">
+            <span>${p}</span>
+            <input type="number" min="0" class="qty-input" placeholder="" value="${disp}"
+              oninput="state.biographic.privateClientCounts[decodeURIComponent('${encodeURIComponent(p)}')] = this.value === '' ? '' : Math.max(0, Number(this.value)||0); saveState(); calcPrivateProfessionTotal();" />
+          </div>
+        `;
+      }).join("") : `<div style="padding:12px;color:var(--muted);">በ "${q}" የሚጀምር የሙያ መደብ አልተገኘም።</div>`;
     }
 
     function calcOpdTotal() {
@@ -1001,10 +1077,38 @@
       return total;
     }
 
+    /* 3.2 Scarcity Blocks + Auto-Sum */
+    function recalcClinicAutoSum() {
+      const blockSum = state.scarcityBlocks.reduce((s, b) => s + (Number(b.patientCount) || 0), 0);
+      state.clinicReferralCount = blockSum;
+      const inp = document.getElementById("clinicReferralCount");
+      if (inp) inp.value = blockSum;
+      saveState();
+      return blockSum;
+    }
+
+    function syncClinicCountManual() {
+      const inp = document.getElementById("clinicReferralCount");
+      state.clinicReferralCount = Math.max(0, Number(inp.value) || 0);
+      saveState();
+    }
+
+    function onScarcityBlockCountInput(idx, rawVal) {
+      state.scarcityBlocks[idx].patientCount = rawVal === "" ? "" : Math.max(0, Number(rawVal) || 0);
+      recalcClinicAutoSum();
+    }
+
     function addScarcityBlock() {
-      state.scarcityBlocks.push({ illness: "", missingTool: "", intervention: "" });
+      state.scarcityBlocks.push({ illness: "", missingTool: "", intervention: "", patientCount: "" });
       saveState();
       renderScarcityBlocks();
+    }
+
+    function removeScarcityBlock(idx) {
+      if (state.scarcityBlocks.length <= 1) return;
+      state.scarcityBlocks.splice(idx, 1);
+      renderScarcityBlocks();
+      recalcClinicAutoSum();
     }
 
     function renderScarcityBlocks() {
@@ -1012,7 +1116,7 @@
         <div class="scarcity-block">
           <div class="scarcity-block-header">
             <span>የእጥረት ዝርዝር #${i + 1}</span>
-            ${state.scarcityBlocks.length > 1 ? `<button type="button" class="btn-danger" onclick="state.scarcityBlocks.splice(${i},1); saveState(); renderScarcityBlocks();">አስወግድ</button>` : ""}
+            ${state.scarcityBlocks.length > 1 ? `<button type="button" class="btn-danger" onclick="removeScarcityBlock(${i})">አስወግድ</button>` : ""}
           </div>
           <div class="field-group">
             <label>ህመሙ ምንድነው?</label>
@@ -1022,9 +1126,14 @@
             <label>ምን ዓይነት የምርመራ መሣሪያ (Diagnosis tool) እና ሌሎች ግብዓቶች ጎደሉ?</label>
             <textarea oninput="state.scarcityBlocks[${i}].missingTool = this.value; saveState();" placeholder="የጎደለውን መሣሪያ ወይም ግብዓት ይጻፉ...">${blk.missingTool || ""}</textarea>
           </div>
-          <div class="field-group" style="margin-bottom:0;">
+          <div class="field-group">
             <label>ምን intervention ሊሰራ ነው?</label>
             <textarea oninput="state.scarcityBlocks[${i}].intervention = this.value; saveState();" placeholder="ሊሰራ የሚገባውን intervention ይጻፉ...">${blk.intervention || ""}</textarea>
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label>የታካሚ ብዛት (ወደ 3.2 Auto-Sum ይደምራል)</label>
+            <input type="number" min="0" class="qty-input" placeholder="0" value="${blk.patientCount === "" || blk.patientCount === undefined ? "" : blk.patientCount}"
+              oninput="onScarcityBlockCountInput(${i}, this.value)" />
           </div>
         </div>
       `).join("");
@@ -1127,13 +1236,17 @@
 
     function buildBiographicHtml() {
       const b = state.biographic;
+      const profTotal = calcProfessionTotal();
+      const privTotal = calcPrivateProfessionTotal();
       const profs = Object.entries(b.professions || {}).filter(([, v]) => Number(v) > 0);
+      const privs = Object.entries(b.privateClientCounts || {}).filter(([, v]) => Number(v) > 0);
       return `
         <ul class="preview-list">
           <li><strong>ተቋም እና አድራሻ፡</strong> ${b.hospital || "-"} (${b.country || "-"} / ${b.region || "-"} / <strong>${b.zone || "-"}</strong> / ${b.woreda || "-"})</li>
           <li><strong>የተሸፈነ ሕዝብ፡</strong> ${(Number(b.occupiedPop) || 0).toLocaleString()}</li>
-          <li><strong>ባለሙያዎች፡</strong> ${profs.length ? profs.map(([k, v]) => `${k} (${v})`).join(", ") : "አልተሞላም"}</li>
-          <li><strong>Private Client ባለሙያዎች፡</strong> ${b.privateClients || "የለም"}</li>
+          <li><strong>ባለሙያዎች ድምር (1.6)፡</strong> <strong>${profTotal}</strong> (${profs.length ? profs.map(([k, v]) => `${k}: ${v}`).join(", ") : "የለም"})</li>
+          <li><strong>Private Client ባለሙያዎች ድምር (1.8)፡</strong> <strong>${privTotal}</strong> (${privs.length ? privs.map(([k, v]) => `${k}: ${v}`).join(", ") : "የለም"})</li>
+          <li><strong>Private Client ማስታወሻ፡</strong> ${b.privateClients || "የለም"}</li>
         </ul>
       `;
     }
@@ -1156,6 +1269,8 @@
         zone,
         zoneEmail,
         biographic: state.biographic,
+        professionTotal: calcProfessionTotal(),
+        privateClientTotal: calcPrivateProfessionTotal(),
         opd: { medical: opdMedical, surgical: opdSurgical, peds: opdPeds, maternal: opdMaternal, total: opdTotal },
         medicines: state.medicines,
         otherMedicines: state.otherMedicines,
@@ -1174,7 +1289,7 @@
 
       const blocksHtml = p.scarcityBlocks.map((b, i) => `
         <div style="padding:8px;background:#fff;border:1px solid #e5e7eb;border-radius:6px;margin-top:6px;">
-          <strong>ዝርዝር #${i + 1}:</strong>
+          <strong>ዝርዝር #${i + 1} (${Number(b.patientCount) || 0} ታካሚ):</strong>
           <div>• ህመሙ ምንድነው? ${b.illness || "-"}</div>
           <div>• የጎደለ መሣሪያ/ግብዓት: ${b.missingTool || "-"}</div>
           <div>• ምን intervention ሊሰራ ነው? ${b.intervention || "-"}</div>
@@ -1197,7 +1312,7 @@
           <h4>3. Service Scarcity (ገጽ 3)</h4>
           <ul class="preview-list">
             <li><strong>ወደ Private Pharmacy ድምር፡</strong> <strong>${p.pharmacyTotal}</strong> ታካሚ</li>
-            <li><strong>ወደ ግል ክሊኒክ የተላኩ ታካሚዎች፡</strong> <strong>${p.clinicReferralCount}</strong></li>
+            <li><strong>ወደ ግል ክሊኒክ የተላኩ ታካሚዎች (3.2 Auto-Sum)፡</strong> <strong>${p.clinicReferralCount}</strong></li>
           </ul>
           ${blocksHtml}
         </div>
@@ -1215,10 +1330,12 @@
         `Zone: ${payload.zone}\n` +
         `Hospital: ${payload.biographic.hospital || "-"}\n` +
         `Submitted By: ${payload.submittedBy}\n` +
+        `Profession Total (1.6): ${payload.professionTotal}\n` +
+        `Private Client Prof Total (1.8): ${payload.privateClientTotal}\n` +
         `OPD Total (2 wks): ${payload.opd.total}\n` +
         `Medicine Stock Total: ${payload.medicineTotal}\n` +
         `Private Pharmacy Referrals Total: ${payload.pharmacyTotal}\n` +
-        `Private Clinic Referrals: ${payload.clinicReferralCount}`
+        `Private Clinic Referrals (3.2): ${payload.clinicReferralCount}`
       );
       const mailtoLink = `mailto:${encodeURIComponent(payload.zoneEmail)}?subject=${subject}&body=${body}`;
 
