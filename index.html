@@ -263,21 +263,33 @@
     .med-suggest-option:last-child { border-bottom: none; }
     .med-suggest-option:hover { background: var(--primary-light); color: var(--primary-dark); font-weight: 600; }
 
+    .sheet-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
+      min-width: 760px;
     }
 
     th, td {
       border: 1px solid var(--border);
-      padding: 7px 8px;
+      padding: 7px 9px;
       text-align: left;
-      word-break: break-word;
+      white-space: nowrap;
     }
 
-    th { background: var(--primary-light); color: var(--primary-dark); }
+    th {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
 
     .badge-active { background: #eafaf1; color: #1e8449; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
     .badge-disabled { background: #fdedec; color: #b03a2e; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
@@ -345,7 +357,7 @@
       <div id="pill-5" class="step-pill hidden" onclick="goToPage(5)">Admin &amp; Reports</div>
     </div>
 
-    <!-- LOGIN VIEW -->
+    <!-- LOGIN VIEW (Admin credentials hidden) -->
     <section id="loginView" class="card">
       <h2 class="section-title">ወደ መድረኩ መግቢያ (Login)</h2>
       <p class="section-sub">ኃላፊው የሰጠዎትን <strong>Username</strong> እና <strong>Password</strong> በማስገባት ይግቡ።</p>
@@ -360,10 +372,6 @@
           <input type="password" id="loginPassword" placeholder="የይለፍ ቃል ያስገቡ" />
         </div>
       </div>
-
-      <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 12px;">
-        * Admin መለያ፡ Username = <code>zhd_admin</code> | Password = <code>admin123</code>
-      </p>
 
       <button class="btn-primary" onclick="handleLogin()">ግባ (Login)</button>
     </section>
@@ -406,7 +414,6 @@
           </div>
         </div>
 
-        <!-- 1.6 Professionals with Auto-Sum -->
         <div class="field-group">
           <label>1.6 የጤና ባለሙያዎች ብዛት በሙያ ዘርፍ (ከፊት ለፊት ቁጥር ያስገቡ)</label>
           <div class="total-banner">
@@ -420,7 +427,6 @@
           <div id="professionList" style="border: 1px solid var(--border); border-radius: 8px; max-height: 320px; overflow-y: auto;"></div>
         </div>
 
-        <!-- 1.8 Private Client Professionals -->
         <div class="field-group">
           <label>1.8 በግል የሕክምና አገልግሎት (Private Client) ያላቸው ባለሙያዎች ብዛት በሙያ መደብ እና ዝርዝር</label>
           <div class="total-banner">
@@ -524,7 +530,6 @@
 
       <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--border);" />
 
-      <!-- 3.2 Auto-Sum based on number of Add More patient entries -->
       <div class="field-group">
         <label>3.2 ሕመሙ በሐኪም ታውቆ ነገር ግን በ Diagnostic tool፣ በመድኃኒት ወይም በሌላ ምክንያት ከሆስፒታሉ ባለመኖሩ ወደ ግል ክሊኒክ የተላኩ ታካሚዎች ብዛት (Auto-Sum — በእያንዳንዱ Add More ታካሚ ቁጥር በራሱ ይደምራል)</label>
         <div class="total-banner">
@@ -548,25 +553,25 @@
     <!-- PAGE 4: REVIEW & SUBMIT -->
     <section id="page4View" class="card hidden">
       <h2 class="section-title">ማጠቃለያ እና ማረጋገጫ (Review &amp; Submit)</h2>
-      <p class="section-sub">ሪፖርቱ በተመደበው <strong>ዞን</strong> መሠረት ወደ <strong>Admin የሪፖርት ቅጽ</strong> እና ወደ <strong>ዞን ጤና መምሪያ ኢሜይል</strong> ይተላለፋል።</p>
+      <p class="section-sub">ሪፖርቱ በተመደበው <strong>ዞን</strong> መሠረት ወደ <strong>Admin Spreadsheet ቅጽ</strong> እና ወደ <strong>ዞን ጤና መምሪያ ኢሜይል</strong> ይተላለፋል።</p>
 
       <div id="reviewContent"></div>
       <div id="submitConfirmation" class="submitted-card hidden"></div>
 
       <div id="reviewActions" class="btn-row">
         <button class="btn-secondary" onclick="goToPage(3)">← Back / Edit</button>
-        <button class="btn-success" onclick="submitReportToZone()">Submit ወደ Admin እና ዞን ጤና መምሪያ ላክ</button>
+        <button class="btn-success" onclick="submitReportToZone()">Submit ወደ Admin Spreadsheet እና ዞን ላክ</button>
       </div>
     </section>
 
-    <!-- PAGE 5: ADMIN ONLY — SUBMITTED REPORTS INBOX + CREDENTIALS + ZONE EMAIL -->
+    <!-- PAGE 5: ADMIN ONLY — SPREADSHEET REPORTS + CREDENTIALS + ZONE EMAIL -->
     <section id="page5View" class="card hidden">
-      <h2 class="section-title">አስተዳደር (Admin Only)፡ የገቡ ሪፖርቶች ቅጽ፣ Username/Password እና የዞን ኢሜይል</h2>
-      <p class="section-sub">ተጠቃሚዎች Submit ያደረጓቸው ሪፖርቶች በቀጥታ እዚህ ቅጽ ውስጥ ይገባሉ። እንዲሁም Username/Password መፍጠር፣ ማቦዘን እና ማጥፋት ይችላሉ።</p>
+      <h2 class="section-title">አስተዳደር (Admin Only)፡ የሆስፒታሎች Spreadsheet ሪፖርት፣ Username/Password እና ዞን ኢሜይል</h2>
+      <p class="section-sub">ሁሉም ሆስፒታሎች በአንድ Spreadsheet ውስጥ ይታያሉ፤ ከእያንዳንዱ ፊት ለፊት <strong>Detail</strong> ቁልፍ በመጫን ሙሉ ዝርዝሩን ማየት ይቻላል።</p>
 
-      <!-- A. Admin Submitted Reports Inbox -->
+      <!-- A. Admin Spreadsheet View with Detail Button -->
       <div class="preview-section">
-        <h4>ሀ. ከሆስፒታሎች የገቡ ሪፖርቶች (Submitted Reports Form Inbox)</h4>
+        <h4>ሀ. የሆስፒታሎች ሪፖርት Spreadsheet (ወደታች ሆስፒታሎች፣ ወደጎን የሪፖርት ቁጥሮች)</h4>
         <div id="adminReportsContainer"></div>
         <div id="adminReportDetailModal" class="report-modal-box hidden"></div>
       </div>
@@ -597,19 +602,21 @@
           <button type="button" class="btn-primary" onclick="createUserCredential()">+ ተጠቃሚ ጨምር (Add User)</button>
         </div>
 
-        <table>
-          <thead>
-            <tr>
-              <th>Username</th>
-              <th>Password</th>
-              <th>ዞን (Zone)</th>
-              <th>ሆስፒታል</th>
-              <th>ሁኔታ</th>
-              <th>እርምጃ</th>
-            </tr>
-          </thead>
-          <tbody id="usersTableBody"></tbody>
-        </table>
+        <div class="sheet-scroll" style="margin-top: 10px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Password</th>
+                <th>ዞን (Zone)</th>
+                <th>ሆስፒታል</th>
+                <th>ሁኔታ</th>
+                <th>እርምጃ</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- C. Zone Email Mapping -->
@@ -626,7 +633,7 @@
       <!-- D. Google Apps Script Endpoint -->
       <div class="preview-section">
         <h4>መ. Google Apps Script Web App URL</h4>
-        <label for="appsScriptUrl">Apps Script Web App URL (ባዶ ከሆነ የውስጥ Admin ቅጽ + <code>mailto:</code> ይሠራል)</label>
+        <label for="appsScriptUrl">Apps Script Web App URL (ባዶ ከሆነ የውስጥ Admin Spreadsheet + <code>mailto:</code> ይሠራል)</label>
         <input type="text" id="appsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec"
           oninput="state.appsScriptUrl = this.value.trim(); saveState();" />
       </div>
@@ -711,7 +718,7 @@
     }
 
     function loadState() {
-      const raw = localStorage.getItem("hsmrp_v6_state");
+      const raw = localStorage.getItem("hsmrp_v7_state");
       if (raw) {
         try {
           const p = JSON.parse(raw);
@@ -738,7 +745,7 @@
     }
 
     function saveState() {
-      localStorage.setItem("hsmrp_v6_state", JSON.stringify(state));
+      localStorage.setItem("hsmrp_v7_state", JSON.stringify(state));
     }
 
     function handleLogin() {
@@ -1099,7 +1106,6 @@
       return total;
     }
 
-    /* 3.2 Auto-Sum: each Add More patient block increments total automatically */
     function getClinicReferralTotal() {
       return state.scarcityBlocks.length;
     }
@@ -1208,7 +1214,7 @@
           <td>${u.zone}</td>
           <td>${u.hospital}</td>
           <td><span class="${u.active ? "badge-active" : "badge-disabled"}">${u.active ? "Active" : "Disabled"}</span></td>
-          <td style="white-space:nowrap;">
+          <td>
             <button type="button" class="btn-secondary" style="padding:4px 8px;font-size:0.75rem;" onclick="toggleUserStatus(${i})">${u.active ? "አቦዝን" : "አንቃ"}</button>
             ${u.username !== "zhd_admin" ? `<button type="button" class="btn-danger" style="padding:4px 8px;font-size:0.75rem;" onclick="deleteUser(${i})">አጥፋ</button>` : ""}
           </td>
@@ -1241,44 +1247,54 @@
       `).join("");
     }
 
-    /* Admin Submitted Reports Form Inbox */
+    /* Admin Spreadsheet: Hospitals vertically down, report figures horizontally across + Detail button */
     function renderAdminReports() {
       const container = document.getElementById("adminReportsContainer");
       if (!container) return;
       if (!state.submittedReports.length) {
-        container.innerHTML = `<p style="color:var(--muted);font-size:0.88rem;">እስካሁን ከተጠቃሚዎች Submit የተደረገ ሪፖርት የለም።</p>`;
+        container.innerHTML = `<p style="color:var(--muted);font-size:0.88rem;">እስካሁን ከሆስፒታሎች የገባ ሪፖርት የለም።</p>`;
         return;
       }
       container.innerHTML = `
-        <table>
-          <thead>
-            <tr>
-              <th>Ref ID</th>
-              <th>ቀን</th>
-              <th>ተጠቃሚ</th>
-              <th>ዞን / ሆስፒታል</th>
-              <th>OPD ድምር</th>
-              <th>3.2 ክሊኒክ ሪፈራል</th>
-              <th>ቅጽ እይ</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${state.submittedReports.map((rep, i) => `
+        <div class="sheet-scroll">
+          <table>
+            <thead>
               <tr>
-                <td><strong>${rep.referenceId}</strong></td>
-                <td>${new Date(rep.submittedAt).toLocaleDateString("am-ET")}</td>
-                <td>${rep.submittedBy}</td>
-                <td>${rep.zone} — ${rep.biographic.hospital || "-"}</td>
-                <td>${rep.opd.total}</td>
-                <td>${rep.clinicReferralCount}</td>
-                <td style="white-space:nowrap;">
-                  <button type="button" class="btn-primary" style="padding:4px 9px;font-size:0.75rem;" onclick="viewSubmittedReportForm(${i})">ቅጹን ክፈት</button>
-                  <button type="button" class="btn-danger" style="padding:4px 8px;font-size:0.75rem;" onclick="deleteSubmittedReport(${i})">✕</button>
-                </td>
+                <th>#</th>
+                <th>የሆስፒታሉ ስም (1.5)</th>
+                <th>ዞን (1.3)</th>
+                <th>ተሸፈነ ሕዝብ (1.7)</th>
+                <th>ባለሙያ ድምር (1.6)</th>
+                <th>Private Client (1.8)</th>
+                <th>OPD ድምር (2.1)</th>
+                <th>መድኃኒት ድምር (2.2)</th>
+                <th>Pharmacy ድምር (3.1)</th>
+                <th>ክሊኒክ ሪፈራል (3.2)</th>
+                <th>ዝርዝር</th>
               </tr>
-            `).join("")}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              ${state.submittedReports.map((rep, i) => `
+                <tr>
+                  <td>${i + 1}</td>
+                  <td><strong>${rep.biographic.hospital || "-"}</strong></td>
+                  <td>${rep.zone || "-"}</td>
+                  <td>${(Number(rep.biographic.occupiedPop) || 0).toLocaleString()}</td>
+                  <td>${(Number(rep.professionTotal) || 0).toLocaleString()}</td>
+                  <td>${(Number(rep.privateClientTotal) || 0).toLocaleString()}</td>
+                  <td><strong>${(Number(rep.opd && rep.opd.total) || 0).toLocaleString()}</strong></td>
+                  <td>${(Number(rep.medicineTotal) || 0).toLocaleString()}</td>
+                  <td>${(Number(rep.pharmacyTotal) || 0).toLocaleString()}</td>
+                  <td><strong>${(Number(rep.clinicReferralCount) || 0).toLocaleString()}</strong></td>
+                  <td>
+                    <button type="button" class="btn-primary" style="padding:4px 10px;font-size:0.76rem;" onclick="viewSubmittedReportForm(${i})">Detail</button>
+                    <button type="button" class="btn-danger" style="padding:4px 8px;font-size:0.76rem;" onclick="deleteSubmittedReport(${i})">✕</button>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
       `;
     }
 
@@ -1300,18 +1316,18 @@
       modal.classList.remove("hidden");
       modal.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <h4 style="color:var(--primary-dark);">ሙሉ የሪፖርት ቅጽ — ${r.referenceId} (${r.biographic.hospital || "-"})</h4>
+          <h4 style="color:var(--primary-dark);">ሙሉ ዝርዝር (Detail) — ${r.biographic.hospital || "-"} (${r.referenceId})</h4>
           <button type="button" class="btn-secondary" style="padding:4px 10px;font-size:0.78rem;" onclick="document.getElementById('adminReportDetailModal').classList.add('hidden')">ዝጋ ✕</button>
         </div>
         <ul class="preview-list">
           <li><strong>የላከው ተጠቃሚ፡</strong> ${r.submittedBy} | <strong>ቀን፡</strong> ${new Date(r.submittedAt).toLocaleString("am-ET")}</li>
           <li><strong>ዞን / ወረዳ / ሆስፒታል፡</strong> ${r.zone} / ${r.biographic.woreda || "-"} / ${r.biographic.hospital || "-"}</li>
-          <li><strong>የተሸፈነ ሕዝብ፡</strong> ${r.biographic.occupiedPop || 0}</li>
+          <li><strong>የተሸፈነ ሕዝብ (1.7)፡</strong> ${r.biographic.occupiedPop || 0}</li>
           <li><strong>ባለሙያዎች (1.6 ድምር ${r.professionTotal})፡</strong> ${profs}</li>
           <li><strong>Private Client ባለሙያዎች (1.8 ድምር ${r.privateClientTotal})፡</strong> ${privs} (${r.biographic.privateClients || "-"})</li>
-          <li><strong>OPD ታካሚዎች (2 ሳምንት)፡</strong> ድምር ${r.opd.total} (Med: ${r.opd.medical}, Surg: ${r.opd.surgical}, Peds: ${r.opd.peds}, Mat: ${r.opd.maternal})</li>
-          <li><strong>መድኃኒቶች (ድምር ${r.medicineTotal})፡</strong> ${meds}</li>
-          <li><strong>ወደ Private Pharmacy (ድምር ${r.pharmacyTotal})፡</strong> ${pharmList}</li>
+          <li><strong>OPD ታካሚዎች (2.1 ድምር ${r.opd.total})፡</strong> Med: ${r.opd.medical}, Surg: ${r.opd.surgical}, Peds: ${r.opd.peds}, Mat: ${r.opd.maternal}</li>
+          <li><strong>መድኃኒቶች (2.2 ድምር ${r.medicineTotal})፡</strong> ${meds}</li>
+          <li><strong>ወደ Private Pharmacy (3.1 ድምር ${r.pharmacyTotal})፡</strong> ${pharmList}</li>
           <li><strong>ወደ ግል ክሊኒክ የተላኩ ታካሚዎች (3.2 Auto-Sum)፡</strong> <strong>${r.clinicReferralCount}</strong></li>
         </ul>
         ${clinicCases}
@@ -1416,7 +1432,6 @@
       const refId = "ZHD-" + Math.floor(100000 + Math.random() * 900000);
       payload.referenceId = refId;
 
-      /* Save directly into Admin's Submitted Reports Form Inbox */
       state.submittedReports.unshift(payload);
       saveState();
 
@@ -1435,7 +1450,7 @@
       );
       const mailtoLink = `mailto:${encodeURIComponent(payload.zoneEmail)}?subject=${subject}&body=${body}`;
 
-      let backendStatus = "ወደ Admin የሪፖርት ቅጽ (Admin Inbox) በተሳካ ሁኔታ ገብቷል";
+      let backendStatus = "ወደ Admin Spreadsheet በተሳካ ሁኔታ ገብቷል";
       if (state.appsScriptUrl) {
         try {
           await fetch(state.appsScriptUrl, {
@@ -1444,9 +1459,9 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           });
-          backendStatus = `ወደ Admin ቅጽ + Google Sheet እና ${payload.zoneEmail} ተልኳል`;
+          backendStatus = `ወደ Admin Spreadsheet + Google Sheet እና ${payload.zoneEmail} ተልኳል`;
         } catch (err) {
-          backendStatus = "ወደ Admin ቅጽ ገብቷል (ለኢሜይል ከታች ያለውን ቁልፍ ይጫኑ)";
+          backendStatus = "ወደ Admin Spreadsheet ገብቷል (ለኢሜይል ከታች ያለውን ቁልፍ ይጫኑ)";
         }
       }
 
@@ -1454,7 +1469,7 @@
       const conf = document.getElementById("submitConfirmation");
       conf.classList.remove("hidden");
       conf.innerHTML = `
-        <h3>✓ ሪፖርቱ ወደ Admin ቅጽ ተመዝግቧል (${refId})</h3>
+        <h3>✓ ሪፖርቱ ወደ Admin Spreadsheet ተመዝግቧል (${refId})</h3>
         <p style="margin-top:6px;">መድረሻ ዞን፡ <strong>${payload.zone}</strong></p>
         <p style="margin-top:4px;font-size:0.9rem;">ሁኔታ፡ <strong>${backendStatus}</strong></p>
         <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
