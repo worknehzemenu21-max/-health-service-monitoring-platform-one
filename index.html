@@ -357,7 +357,7 @@
       <div id="pill-5" class="step-pill hidden" onclick="goToPage(5)">Admin &amp; Reports</div>
     </div>
 
-    <!-- LOGIN VIEW (Admin credentials hidden) -->
+    <!-- LOGIN VIEW -->
     <section id="loginView" class="card">
       <h2 class="section-title">ወደ መድረኩ መግቢያ (Login)</h2>
       <p class="section-sub">ኃላፊው የሰጠዎትን <strong>Username</strong> እና <strong>Password</strong> በማስገባት ይግቡ።</p>
@@ -365,7 +365,7 @@
       <div class="grid-2">
         <div class="field-group">
           <label for="loginUsername">Username</label>
-          <input type="text" id="loginUsername" placeholder="ለምሳሌ፡ hsp_sanja_01" />
+          <input type="text" id="loginUsername" placeholder="Username ያስገቡ" />
         </div>
         <div class="field-group">
           <label for="loginPassword">Password</label>
@@ -564,21 +564,67 @@
       </div>
     </section>
 
-    <!-- PAGE 5: ADMIN ONLY — SPREADSHEET REPORTS + CREDENTIALS + ZONE EMAIL -->
+    <!-- PAGE 5: ADMIN & REPORTS (PLATFORM OWNER + ZONE ADMIN) -->
     <section id="page5View" class="card hidden">
-      <h2 class="section-title">አስተዳደር (Admin Only)፡ የሆስፒታሎች Spreadsheet ሪፖርት፣ Username/Password እና ዞን ኢሜይል</h2>
-      <p class="section-sub">ሁሉም ሆስፒታሎች በአንድ Spreadsheet ውስጥ ይታያሉ፤ ከእያንዳንዱ ፊት ለፊት <strong>Detail</strong> ቁልፍ በመጫን ሙሉ ዝርዝሩን ማየት ይቻላል።</p>
+      <h2 id="adminPageTitle" class="section-title">አስተዳደር፡ የሆስፒታሎች Spreadsheet ሪፖርት፣ Username/Password እና ዞን ኢሜይል</h2>
+      <p id="adminPageSub" class="section-sub">ሁሉም ሆስፒታሎች በአንድ Spreadsheet ውስጥ ይታያሉ፤ ከእያንዳንዱ ፊት ለፊት <strong>Detail</strong> ቁልፍ በመጫን ሙሉ ዝርዝሩን ማየት ይቻላል።</p>
 
-      <!-- A. Admin Spreadsheet View with Detail Button -->
+      <!-- Platform Owner Only: Manage Zonal Health Department Admins -->
+      <div id="ownerZoneAdminsSection" class="preview-section hidden">
+        <h4>የመድረኩ ባለቤት (Platform Owner)፡ የዞን ጤና መምሪያ Admin መለያዎች (Zone Admins)</h4>
+        <p style="font-size:0.83rem;color:var(--muted);margin-bottom:10px;">
+          ለእያንዳንዱ ዞን የሚመራ Zone Admin Username እና Password እዚህ ይፈጥራሉ። የዞን Admin ሲገባ የዞኑን ሪፖርቶች እና የሆስፒታል ተጠቃሚዎችን ያስተዳድራል።
+        </p>
+        <div class="grid-4">
+          <div>
+            <label for="newZoneAdminUser">Zone Admin Username</label>
+            <input type="text" id="newZoneAdminUser" placeholder="ለምሳሌ፡ zhd_waghimra_admin" />
+          </div>
+          <div>
+            <label for="newZoneAdminPass">Password</label>
+            <input type="text" id="newZoneAdminPass" placeholder="የይለፍ ቃል" />
+          </div>
+          <div>
+            <label for="newZoneAdminZone">የሚመራው ዞን (Zone)</label>
+            <select id="newZoneAdminZone"></select>
+          </div>
+          <div>
+            <label for="newZoneAdminOffice">የመምሪያ ስም</label>
+            <input type="text" id="newZoneAdminOffice" placeholder="ለምሳሌ፡ Waghimra ZHD" />
+          </div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-outline" onclick="generateZoneAdminPassword()">ራስ-ሰር Password ፍጠር</button>
+          <button type="button" class="btn-primary" onclick="createZoneAdminCredential()">+ Zone Admin ጨምር</button>
+        </div>
+
+        <div class="sheet-scroll" style="margin-top:10px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Zone Admin Username</th>
+                <th>Password</th>
+                <th>ዞን (Zone)</th>
+                <th>መምሪያ</th>
+                <th>ሁኔታ</th>
+                <th>እርምጃ</th>
+              </tr>
+            </thead>
+            <tbody id="zoneAdminsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- A. Spreadsheet View with Detail Button -->
       <div class="preview-section">
         <h4>ሀ. የሆስፒታሎች ሪፖርት Spreadsheet (ወደታች ሆስፒታሎች፣ ወደጎን የሪፖርት ቁጥሮች)</h4>
         <div id="adminReportsContainer"></div>
         <div id="adminReportDetailModal" class="report-modal-box hidden"></div>
       </div>
 
-      <!-- B. User Credential Management -->
+      <!-- B. Hospital User Credential Management (For Zone Admin & Owner) -->
       <div class="preview-section">
-        <h4>ለ. ለተጠቃሚ Username እና Password መፍጠር / መጨመር / ማጥፋት</h4>
+        <h4>ለ. ለሆስፒታል ተጠቃሚዎች Username እና Password መፍጠር / መጨመር / ማጥፋት</h4>
         <div class="grid-4">
           <div>
             <label for="newUserName">Username</label>
@@ -690,7 +736,8 @@
         "West Gojjam": "zhd.westgojjam@example.org"
       },
       users: [
-        { username: "zhd_admin", password: "admin123", zone: "North Gondar", hospital: "Zonal Health Dept", role: "admin", active: true },
+        { username: "owner_admin", password: "owner123", zone: "North Gondar", hospital: "Platform Owner", role: "owner", active: true },
+        { username: "zhd_admin", password: "admin123", zone: "North Gondar", hospital: "North Gondar ZHD", role: "zone_admin", active: true },
         { username: "hsp_sanja_01", password: "pass123", zone: "North Gondar", hospital: "Sanja Primary Hospital", role: "user", active: true }
       ],
       submittedReports: [],
@@ -712,13 +759,26 @@
       scarcityBlocks: [{ illness: "", missingTool: "", intervention: "" }]
     };
 
-    function isCurrentUserAdmin() {
-      const u = state.users.find(x => x.username === state.loggedInUser);
-      return !!(u && (u.role === "admin" || u.username === "zhd_admin"));
+    function getCurrentUserObj() {
+      return state.users.find(x => x.username === state.loggedInUser) || null;
+    }
+
+    function isPlatformOwner() {
+      const u = getCurrentUserObj();
+      return !!(u && (u.role === "owner" || u.username === "owner_admin"));
+    }
+
+    function isZoneAdmin() {
+      const u = getCurrentUserObj();
+      return !!(u && (u.role === "zone_admin" || u.role === "admin" || u.username === "zhd_admin"));
+    }
+
+    function hasAdminAccess() {
+      return isPlatformOwner() || isZoneAdmin();
     }
 
     function loadState() {
-      const raw = localStorage.getItem("hsmrp_v7_state");
+      const raw = localStorage.getItem("hsmrp_v8_state");
       if (raw) {
         try {
           const p = JSON.parse(raw);
@@ -739,13 +799,16 @@
           };
         } catch (e) {}
       }
+      if (!state.users.some(u => u.username === "owner_admin")) {
+        state.users.unshift({ username: "owner_admin", password: "owner123", zone: "North Gondar", hospital: "Platform Owner", role: "owner", active: true });
+      }
       if (!state.users.some(u => u.username === "zhd_admin")) {
-        state.users.unshift({ username: "zhd_admin", password: "admin123", zone: "North Gondar", hospital: "Zonal Health Dept", role: "admin", active: true });
+        state.users.splice(1, 0, { username: "zhd_admin", password: "admin123", zone: "North Gondar", hospital: "North Gondar ZHD", role: "zone_admin", active: true });
       }
     }
 
     function saveState() {
-      localStorage.setItem("hsmrp_v7_state", JSON.stringify(state));
+      localStorage.setItem("hsmrp_v8_state", JSON.stringify(state));
     }
 
     function handleLogin() {
@@ -757,7 +820,7 @@
       }
       const matched = state.users.find(acc => acc.username === u && acc.password === p);
       if (matched && !matched.active) {
-        alert("ይህ መለያ በኃላፊው ተቋርጧል (Disabled)።");
+        alert("ይህ መለያ ተቋርጧል (Disabled)።");
         return;
       }
       if (!matched) {
@@ -766,8 +829,10 @@
       }
       state.loggedInUser = matched.username;
       if (matched.zone) state.biographic.zone = matched.zone;
-      if (!state.biographic.hospital && matched.hospital) state.biographic.hospital = matched.hospital;
-      if (!isCurrentUserAdmin() && state.currentPage === 5) state.currentPage = 1;
+      if (!state.biographic.hospital && matched.hospital && matched.role === "user") {
+        state.biographic.hospital = matched.hospital;
+      }
+      if (!hasAdminAccess() && state.currentPage === 5) state.currentPage = 1;
       saveState();
       enterApp();
     }
@@ -779,13 +844,25 @@
     }
 
     function applyRoleVisibility() {
-      const admin = isCurrentUserAdmin();
+      const admin = hasAdminAccess();
+      const owner = isPlatformOwner();
       const stepper = document.getElementById("stepper");
       const adminPill = document.getElementById("pill-5");
       stepper.classList.toggle("admin-mode", admin);
       adminPill.classList.toggle("hidden", !admin);
       if (!admin && state.currentPage === 5) {
         state.currentPage = 1;
+      }
+
+      document.getElementById("ownerZoneAdminsSection").classList.toggle("hidden", !owner);
+      const curUser = getCurrentUserObj();
+      if (owner) {
+        document.getElementById("adminPageTitle").textContent = "የመድረኩ ባለቤት (Platform Owner)፡ የዞን Admin-ዎች፣ Spreadsheet ሪፖርቶች እና መቼቶች";
+        document.getElementById("adminPageSub").textContent = "ለዞን ጤና መምሪያ Admin-ዎች Username/Password ይፍጠሩ፣ የሁሉንም ዞኖች ሪፖርት በ Spreadsheet + Detail ይመልከቱ።";
+      } else if (admin) {
+        const zName = curUser ? curUser.zone : "";
+        document.getElementById("adminPageTitle").textContent = `የዞን ጤና መምሪያ Admin (${zName})፡ የሆስፒታሎች Spreadsheet ሪፖርት እና ተጠቃሚዎች`;
+        document.getElementById("adminPageSub").textContent = `የ ${zName} ሆስፒታሎች ሪፖርት በ Spreadsheet ይታያል (ከፊት ለፊት Detail ቁልፍ አለው)፤ ለሆስፒታሎች Username/Password መስጠት ይችላሉ።`;
       }
     }
 
@@ -794,8 +871,9 @@
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("stepper").style.display = "grid";
       document.getElementById("userBadge").style.display = "flex";
-      const curUserObj = state.users.find(x => x.username === state.loggedInUser);
-      document.getElementById("activeUserLabel").textContent = "ተጠቃሚ፡ " + state.loggedInUser;
+      const curUserObj = getCurrentUserObj();
+      const roleTag = isPlatformOwner() ? " [Platform Owner]" : (isZoneAdmin() ? " [Zone Admin]" : "");
+      document.getElementById("activeUserLabel").textContent = "ተጠቃሚ፡ " + state.loggedInUser + roleTag;
       document.getElementById("activeZoneLabel").textContent = curUserObj ? `| ዞን፡ ${curUserObj.zone}` : "";
 
       populateZoneDropdowns();
@@ -808,7 +886,8 @@
       renderOtherMedicines();
       renderPharmacyRows();
       renderScarcityBlocks();
-      if (isCurrentUserAdmin()) {
+      if (hasAdminAccess()) {
+        if (isPlatformOwner()) renderZoneAdminsTable();
         renderAdminReports();
         renderUsersTable();
         renderZoneEmailRows();
@@ -821,7 +900,7 @@
     }
 
     function goToPage(page) {
-      if (page === 5 && !isCurrentUserAdmin()) {
+      if (page === 5 && !hasAdminAccess()) {
         page = 1;
       }
       state.currentPage = page;
@@ -834,8 +913,9 @@
       }
       if (page === 1) refreshBiographicLock();
       if (page === 4) renderReview();
-      if (page === 5 && isCurrentUserAdmin()) {
+      if (page === 5 && hasAdminAccess()) {
         populateZoneDropdowns();
+        if (isPlatformOwner()) renderZoneAdminsTable();
         renderAdminReports();
         renderUsersTable();
         renderZoneEmailRows();
@@ -847,9 +927,19 @@
       const zones = Object.keys(state.zoneEmails);
       const bioSel = document.getElementById("bioZone");
       const userSel = document.getElementById("newUserZone");
+      const zAdminSel = document.getElementById("newZoneAdminZone");
 
       bioSel.innerHTML = zones.map(z => `<option value="${z}">${z}</option>`).join("");
       userSel.innerHTML = zones.map(z => `<option value="${z}">${z}</option>`).join("");
+      zAdminSel.innerHTML = zones.map(z => `<option value="${z}">${z}</option>`).join("");
+
+      const curUser = getCurrentUserObj();
+      if (!isPlatformOwner() && isZoneAdmin() && curUser && curUser.zone && zones.includes(curUser.zone)) {
+        userSel.value = curUser.zone;
+        userSel.disabled = true;
+      } else {
+        userSel.disabled = false;
+      }
 
       if (state.biographic.zone && zones.includes(state.biographic.zone)) {
         bioSel.value = state.biographic.zone;
@@ -1152,6 +1242,65 @@
       `).join("");
     }
 
+    /* Platform Owner: Zone Admin Management */
+    function generateZoneAdminPassword() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789@#";
+      let pass = "";
+      for (let i = 0; i < 8; i++) pass += chars[Math.floor(Math.random() * chars.length)];
+      document.getElementById("newZoneAdminPass").value = pass;
+    }
+
+    function createZoneAdminCredential() {
+      if (!isPlatformOwner()) return;
+      const username = document.getElementById("newZoneAdminUser").value.trim();
+      const password = document.getElementById("newZoneAdminPass").value.trim();
+      const zone = document.getElementById("newZoneAdminZone").value;
+      const office = document.getElementById("newZoneAdminOffice").value.trim() || (zone + " ZHD");
+
+      if (!username || !password) {
+        alert("እባክዎ የ Zone Admin Username እና Password ያስገቡ።");
+        return;
+      }
+      if (username === "owner_admin") {
+        alert("ይህ ስም ለ Platform Owner የተያዘ ነው።");
+        return;
+      }
+
+      const existingIdx = state.users.findIndex(u => u.username === username);
+      const obj = { username, password, zone, hospital: office, role: "zone_admin", active: true };
+      if (existingIdx >= 0) state.users[existingIdx] = obj;
+      else state.users.push(obj);
+
+      saveState();
+      document.getElementById("newZoneAdminUser").value = "";
+      document.getElementById("newZoneAdminPass").value = "";
+      document.getElementById("newZoneAdminOffice").value = "";
+      renderZoneAdminsTable();
+      renderUsersTable();
+      alert(`Zone Admin "${username}" ለዞን "${zone}" ተፈጥሯል።`);
+    }
+
+    function renderZoneAdminsTable() {
+      const zAdmins = state.users
+        .map((u, idx) => ({ ...u, _idx: idx }))
+        .filter(u => u.role === "zone_admin" || u.role === "admin");
+
+      document.getElementById("zoneAdminsTableBody").innerHTML = zAdmins.length ? zAdmins.map(u => `
+        <tr>
+          <td><strong>${u.username}</strong></td>
+          <td><code>${u.password}</code></td>
+          <td>${u.zone}</td>
+          <td>${u.hospital}</td>
+          <td><span class="${u.active ? "badge-active" : "badge-disabled"}">${u.active ? "Active" : "Disabled"}</span></td>
+          <td>
+            <button type="button" class="btn-secondary" style="padding:4px 8px;font-size:0.75rem;" onclick="toggleUserStatus(${u._idx})">${u.active ? "አቦዝን" : "አንቃ"}</button>
+            <button type="button" class="btn-danger" style="padding:4px 8px;font-size:0.75rem;" onclick="deleteUser(${u._idx})">አጥፋ</button>
+          </td>
+        </tr>
+      `).join("") : `<tr><td colspan="6" style="color:var(--muted);">የተፈጠረ Zone Admin የለም።</td></tr>`;
+    }
+
+    /* Hospital Users Management (Scoped to Zone Admin's zone if not Platform Owner) */
     function generateTempPassword() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789@#";
       let pass = "";
@@ -1160,20 +1309,24 @@
     }
 
     function createUserCredential() {
-      if (!isCurrentUserAdmin()) return;
+      if (!hasAdminAccess()) return;
       const username = document.getElementById("newUserName").value.trim();
       const password = document.getElementById("newUserPass").value.trim();
-      const zone = document.getElementById("newUserZone").value;
+      const curUser = getCurrentUserObj();
+      const zone = (!isPlatformOwner() && curUser && curUser.zone) ? curUser.zone : document.getElementById("newUserZone").value;
       const hospital = document.getElementById("newUserHospital").value.trim() || "Hospital";
 
       if (!username || !password) {
         alert("እባክዎ Username እና Password ያስገቡ።");
         return;
       }
+      if (username === "owner_admin" || username === "zhd_admin") {
+        alert("ይህ ስም ለ Admin የተያዘ ነው።");
+        return;
+      }
 
       const existingIdx = state.users.findIndex(u => u.username === username);
-      const role = username === "zhd_admin" ? "admin" : "user";
-      const userObj = { username, password, zone, hospital, role, active: true };
+      const userObj = { username, password, zone, hospital, role: "user", active: true };
       if (existingIdx >= 0) state.users[existingIdx] = userObj;
       else state.users.push(userObj);
 
@@ -1182,32 +1335,38 @@
       document.getElementById("newUserPass").value = "";
       document.getElementById("newUserHospital").value = "";
       renderUsersTable();
-      alert(`ተጠቃሚ "${username}" በዞን "${zone}" ተጨምሯል።`);
+      alert(`የሆስፒታል ተጠቃሚ "${username}" በዞን "${zone}" ተጨምሯል።`);
     }
 
     function toggleUserStatus(idx) {
-      if (!isCurrentUserAdmin()) return;
+      if (!hasAdminAccess()) return;
+      const target = state.users[idx];
+      if (!target || target.role === "owner") return;
       state.users[idx].active = !state.users[idx].active;
       saveState();
       renderUsersTable();
+      if (isPlatformOwner()) renderZoneAdminsTable();
     }
 
     function deleteUser(idx) {
-      if (!isCurrentUserAdmin()) return;
+      if (!hasAdminAccess()) return;
       const target = state.users[idx];
-      if (!target) return;
-      if (target.username === "zhd_admin") {
-        alert("ዋናውን Admin መለያ (zhd_admin) ማጥፋት አይቻልም።");
-        return;
-      }
+      if (!target || target.role === "owner") return;
       if (!confirm(`ተጠቃሚ "${target.username}"ን ማጥፋት ይፈልጋሉ?`)) return;
       state.users.splice(idx, 1);
       saveState();
       renderUsersTable();
+      if (isPlatformOwner()) renderZoneAdminsTable();
     }
 
     function renderUsersTable() {
-      document.getElementById("usersTableBody").innerHTML = state.users.map((u, i) => `
+      const curUser = getCurrentUserObj();
+      const hospUsers = state.users
+        .map((u, idx) => ({ ...u, _idx: idx }))
+        .filter(u => u.role === "user")
+        .filter(u => isPlatformOwner() ? true : (curUser && u.zone === curUser.zone));
+
+      document.getElementById("usersTableBody").innerHTML = hospUsers.length ? hospUsers.map(u => `
         <tr>
           <td><strong>${u.username}</strong></td>
           <td><code>${u.password}</code></td>
@@ -1215,15 +1374,15 @@
           <td>${u.hospital}</td>
           <td><span class="${u.active ? "badge-active" : "badge-disabled"}">${u.active ? "Active" : "Disabled"}</span></td>
           <td>
-            <button type="button" class="btn-secondary" style="padding:4px 8px;font-size:0.75rem;" onclick="toggleUserStatus(${i})">${u.active ? "አቦዝን" : "አንቃ"}</button>
-            ${u.username !== "zhd_admin" ? `<button type="button" class="btn-danger" style="padding:4px 8px;font-size:0.75rem;" onclick="deleteUser(${i})">አጥፋ</button>` : ""}
+            <button type="button" class="btn-secondary" style="padding:4px 8px;font-size:0.75rem;" onclick="toggleUserStatus(${u._idx})">${u.active ? "አቦዝን" : "አንቃ"}</button>
+            <button type="button" class="btn-danger" style="padding:4px 8px;font-size:0.75rem;" onclick="deleteUser(${u._idx})">አጥፋ</button>
           </td>
         </tr>
-      `).join("");
+      `).join("") : `<tr><td colspan="6" style="color:var(--muted);">የተመዘገበ የሆስፒታል ተጠቃሚ የለም።</td></tr>`;
     }
 
     function addOrUpdateZoneEmail() {
-      if (!isCurrentUserAdmin()) return;
+      if (!hasAdminAccess()) return;
       const z = document.getElementById("addZoneName").value.trim();
       const em = document.getElementById("addZoneEmail").value.trim();
       if (!z || !em) {
@@ -1247,11 +1406,16 @@
       `).join("");
     }
 
-    /* Admin Spreadsheet: Hospitals vertically down, report figures horizontally across + Detail button */
+    /* Admin Spreadsheet: Filtered by Zone for Zone Admin, All Zones for Platform Owner */
     function renderAdminReports() {
       const container = document.getElementById("adminReportsContainer");
       if (!container) return;
-      if (!state.submittedReports.length) {
+      const curUser = getCurrentUserObj();
+      const rows = state.submittedReports
+        .map((rep, realIdx) => ({ rep, realIdx }))
+        .filter(({ rep }) => isPlatformOwner() ? true : (!curUser || rep.zone === curUser.zone));
+
+      if (!rows.length) {
         container.innerHTML = `<p style="color:var(--muted);font-size:0.88rem;">እስካሁን ከሆስፒታሎች የገባ ሪፖርት የለም።</p>`;
         return;
       }
@@ -1274,7 +1438,7 @@
               </tr>
             </thead>
             <tbody>
-              ${state.submittedReports.map((rep, i) => `
+              ${rows.map(({ rep, realIdx }, i) => `
                 <tr>
                   <td>${i + 1}</td>
                   <td><strong>${rep.biographic.hospital || "-"}</strong></td>
@@ -1287,8 +1451,8 @@
                   <td>${(Number(rep.pharmacyTotal) || 0).toLocaleString()}</td>
                   <td><strong>${(Number(rep.clinicReferralCount) || 0).toLocaleString()}</strong></td>
                   <td>
-                    <button type="button" class="btn-primary" style="padding:4px 10px;font-size:0.76rem;" onclick="viewSubmittedReportForm(${i})">Detail</button>
-                    <button type="button" class="btn-danger" style="padding:4px 8px;font-size:0.76rem;" onclick="deleteSubmittedReport(${i})">✕</button>
+                    <button type="button" class="btn-primary" style="padding:4px 10px;font-size:0.76rem;" onclick="viewSubmittedReportForm(${realIdx})">Detail</button>
+                    <button type="button" class="btn-danger" style="padding:4px 8px;font-size:0.76rem;" onclick="deleteSubmittedReport(${realIdx})">✕</button>
                   </td>
                 </tr>
               `).join("")}
