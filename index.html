@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.0)</title>
+  <title>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.1)</title>
   <style>
     :root {
       --primary: #0f4c81;
@@ -76,7 +76,7 @@
       padding: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px;
     }
     .list-row-4 {
-      display: grid; grid-template-columns: 1.5fr 1.5fr 0.8fr auto; gap: 10px; align-items: center;
+      display: grid; grid-template-columns: 1.4fr 1.6fr 0.8fr auto; gap: 10px; align-items: center;
       padding: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px;
     }
     .suggestions {
@@ -85,6 +85,20 @@
     }
     .suggestion-item { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
     .suggestion-item:hover { background: var(--primary-light); }
+    .diag-dropdown {
+      border: 1px solid var(--border); border-radius: 8px; max-height: 290px; overflow-y: auto;
+      background: #fff; margin-top: 6px; padding: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .diag-item-row {
+      display: grid; grid-template-columns: 1fr 95px; gap: 10px; align-items: center;
+      padding: 7px 10px; border-bottom: 1px solid #f1f5f9;
+    }
+    .diag-item-row:last-child { border-bottom: none; }
+    .diag-item-row input { text-align: center; font-weight: 700; }
+    .diag-other-box {
+      background: #f0fdf4; border: 1px dashed var(--accent); border-radius: 8px;
+      padding: 10px; margin-top: 8px; display: grid; grid-template-columns: 1.5fr 110px; gap: 10px; align-items: center;
+    }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
     .kpi-card {
       background: #fff; border: 1px solid #e2e8f0; border-top: 4px solid var(--primary);
@@ -122,7 +136,7 @@
 
 <header>
   <div>
-    <h1>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.0)</h1>
+    <h1>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.1)</h1>
     <p>ከመጀመሪያ ደረጃ ሆስፒታል እስከ ሪፈራል ሆስፒታል — ዞን ጤና መምሪያ ሪፖርት</p>
   </div>
   <div class="user-badge">
@@ -260,7 +274,7 @@
       </div>
     </div>
 
-    <h3>2.1 በዚህ ሁለት ሳምንት በ OPD የታዩ ታካሚዎች ብዛት (በ 4ቱ ዘርፎች)</h3>
+    <h3>2.1 ዓላማ 1፡ በዚህ ሁለት ሳምንት በሆስፒታል የታከሙ OPD ታካሚዎች ብዛት (በ 4ቱ ዘርፎች)</h3>
     <div class="grid-4">
       <div>
         <label>ሜዲካል (Medical)</label>
@@ -280,7 +294,7 @@
       </div>
     </div>
     <div class="summary-box">
-      <span>የ OPD ታካሚዎች ድምር (Total OPD Patients)</span>
+      <span>በ 2 ሳምንት ውስጥ በሆስፒታል የታከሙ OPD ታካሚዎች ድምር (Total OPD Patients)</span>
       <span class="val" id="opdTotalVal">0</span>
     </div>
 
@@ -311,7 +325,7 @@
   <section id="page3" class="card hidden">
     <h2>ገጽ 3፡ የአገልግሎት እጥረት በሆስፒታል (Service Scarcity in Hospital)</h2>
 
-    <h3>3.1 በሆስፒታሉ መድኃኒት አጥቶ ወደ ግል መድኃኒት ቤት (Private Pharmacy) የተላከ ታካሚ እና የጠፋ መድኃኒት</h3>
+    <h3>3.1 ዓላማ 2፡ በሆስፒታሉ መድኃኒት አጥቶ ወደ ግል መድኃኒት ቤት (Private Pharmacy) የተላከ ታካሚ</h3>
     <div class="grid-2">
       <div>
         <label>የጠፋውን መድኃኒት ስም ይፈልጉ</label>
@@ -324,16 +338,31 @@
     </div>
     <div id="scarcityMedList" style="margin-top: 10px;"></div>
     <div class="summary-box">
-      <span>ወደ ግል መድኃኒት ቤት የተላኩ ታካሚዎች ድምር (Total)</span>
+      <span>ወደ ግል መድኃኒት ቤት የተላኩ ታካሚዎች ድምር (Total Private Pharmacy Referrals)</span>
       <span class="val" id="refPharmacyTotalVal">0</span>
     </div>
 
-    <h3>3.2 ወደ ግል ክሊኒክ (Private Clinic) የተላኩ ታካሚዎች ዝርዝር እና ምክንያት</h3>
-    <p style="font-size:0.88rem; color:var(--muted);">ሕመሙ በሐኪም ታውቆ ነገር ግን በDiagnostic tool፣ በመድኃኒት ወይም በመሳሪያ እጥረት ወደ ግል ክሊኒክ የተላኩ ታካሚዎችን ይመዝግቡ።</p>
+    <h3>3.2 ዓላማ 3 (ተጨማሪ ክፍል)፡ ለምርመራ ወደ ግል ክሊኒክ የተላኩ ታካሚዎች እና የምርመራ ዓይነቶች</h3>
+    <p style="font-size:0.88rem; color:var(--muted);">ከታች ያለውን Search bar ሲነኩ የምርመራ ዓይነቶች (<strong>EEG</strong> ጨምሮ) ፊት ለፊታቸው ባዶ ቁጥር ማስገቢያ ሳጥን ይዘው ይወጣሉ። ለእያንዳንዱ ምርመራ የተላኩ ታካሚዎችን ቁጥር ያስገቡ (በራስ-ሰር ይደመራል)።</p>
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+        <label style="margin:0;">የምርመራ ዓይነት ይፈልጉ ወይም ዝርዝሩን ይክፈቱ (Search Diagnostic Tests)</label>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleDiagDropdown()">ዝርዝሩን ክፈት / ዝጋ</button>
+      </div>
+      <input type="text" id="diagSearchInput" placeholder="Search bar ይንኩ (ለምሳሌ፡ CBC, Ultrasound, X-Ray, CT Scan, MRI, ECG, EEG...)" onfocus="openDiagDropdown()" oninput="renderDiagTestsList(this.value)" />
+      <div id="diagTestsContainer" class="diag-dropdown hidden"></div>
+    </div>
+    <div class="summary-box" style="background:#f0fdfa; border-left-color:var(--accent);">
+      <span>ለምርመራ (Diagnostic Tests) ወደ ግል ክሊኒክ የተላኩ ታካሚዎች ድምር (Auto-Sum)</span>
+      <span class="val" style="color:var(--accent);" id="diagTestsTotalVal">0</span>
+    </div>
+
+    <h3>3.3 ዓላማ 3፡ ወደ ግል ክሊኒክ የተላኩ ታካሚዎች በምክንያት (Diagnosis / Diagnostic Tool / Intervention)</h3>
+    <p style="font-size:0.88rem; color:var(--muted);">ወደ ግል ክሊኒክ የተላኩ ታካሚዎችን ምክንያት (ለ<strong>Diagnosis</strong>፣ ለ<strong>Diagnostic tool</strong> ወይም ለ<strong>Intervention</strong>) እና ዝርዝር ሁኔታውን ይመዝግቡ።</p>
     <div id="clinicRefList"></div>
     <button class="btn btn-outline" onclick="addClinicRefRow()">+ Add More (ሌላ ታካሚ / ምክንያት ጨምር)</button>
     <div class="summary-box">
-      <span>ወደ ግል ክሊኒክ የተላኩ ታካሚዎች ጠቅላላ ብዛት (Auto-Sum)</span>
+      <span>ወደ ግል ክሊኒክ የተላኩ ታካሚዎች አጠቃላይ ድምር (ምርመራ + ሌሎች ምክንያቶች Auto-Sum)</span>
       <span class="val" id="refClinicTotalVal">0</span>
     </div>
 
@@ -471,7 +500,7 @@
 </div>
 
 <script>
-  // መሠረታዊ የሙያ ዘርፎች እና መድኃኒቶች ዝርዝር (ለፈጣን ፍለጋ)
+  // መሠረታዊ የሙያ ዘርፎች እና መድኃኒቶች ዝርዝር
   const PROFESSIONS = [
     "General Practitioner (GP)", "Specialist Physician", "Emergency & Critical Care Nurse",
     "BSc Comprehensive Nurse", "Clinical Nurse", "Midwife (BSc/Diploma)", "Health Officer (HO)",
@@ -493,18 +522,46 @@
     "Salbutamol Inhaler / Nebulizer", "Tetanus Antitoxin (TAT)", "Tramadol 50mg/ml Injection"
   ];
 
+  // የምርመራ ዓይነቶች (EEG ጨምሮ)
+  const DIAGNOSTIC_TESTS = [
+    "CBC (Complete Blood Count)",
+    "Urinalysis",
+    "Stool Examination",
+    "Blood Sugar (FBS / RBS)",
+    "HbA1c",
+    "Liver Function Test (LFT)",
+    "Renal Function Test (RFT)",
+    "Lipid Profile",
+    "Serum Electrolytes",
+    "Thyroid Function Panel (TSH, T3, T4)",
+    "Serology / Infectious Disease Panel",
+    "Culture & Sensitivity (Microbiology)",
+    "Ultrasound (Abdominal / Pelvic / Obstetric)",
+    "X-Ray",
+    "CT Scan",
+    "MRI",
+    "ECG (Electrocardiography)",
+    "EEG (Electroencephalography)",
+    "Echocardiography",
+    "Endoscopy"
+  ];
+
   let currentUser = null;
   let bioLocked = false;
   let profItems = [];
   let availMeds = [];
   let scarcityMeds = [];
-  let clinicRefs = [{ diagnosis: '', reason: 'Diagnostic / Lab Unavailable', count: 1 }];
+  let diagCounts = {};
+  let otherDiagName = '';
+  let otherDiagCount = 0;
+  let clinicRefs = [{ category: 'For Diagnosis', detail: '', count: 0 }];
   let adminDataCache = { reports: [], users: [], zones: [] };
 
   // Initialization
   window.onload = () => {
     const savedUrl = localStorage.getItem('hsmp_gas_url') || '';
     document.getElementById('gasUrlInput').value = savedUrl;
+    renderDiagTestsList('');
     renderClinicRefs();
     loadDraft();
   };
@@ -770,9 +827,76 @@
     switchTab('page3');
   }
 
-  // --- PAGE 3: CLINIC REFERRALS ---
+  // --- PAGE 3.2: DIAGNOSTIC TESTS SEARCH + EMPTY BOX + AUTO-SUM ---
+  function openDiagDropdown() {
+    const box = document.getElementById('diagTestsContainer');
+    box.classList.remove('hidden');
+    renderDiagTestsList(document.getElementById('diagSearchInput').value);
+  }
+
+  function toggleDiagDropdown() {
+    const box = document.getElementById('diagTestsContainer');
+    if (box.classList.contains('hidden')) {
+      openDiagDropdown();
+    } else {
+      box.classList.add('hidden');
+    }
+  }
+
+  function renderDiagTestsList(query) {
+    const box = document.getElementById('diagTestsContainer');
+    const q = (query || '').trim().toLowerCase();
+    const filtered = DIAGNOSTIC_TESTS.filter(test => test.toLowerCase().includes(q));
+
+    const itemsHtml = filtered.map(test => {
+      const val = diagCounts[test] ? diagCounts[test] : '';
+      const safeTest = test.replace(/'/g, "\\'");
+      return `
+        <div class="diag-item-row">
+          <span><strong>${test}</strong></span>
+          <input type="number" min="0" placeholder="" value="${val}"
+            oninput="updateDiagCount('${safeTest}', this.value)" />
+        </div>
+      `;
+    }).join('');
+
+    const otherVal = otherDiagCount ? otherDiagCount : '';
+    const otherHtml = `
+      <div class="diag-other-box">
+        <div>
+          <label style="font-size:0.8rem; margin-bottom:3px; color:var(--accent);">Others (ሌላ ምርመራ ስም ይጻፉ)</label>
+          <input type="text" placeholder="የምርመራ ስም ያስገቡ..." value="${otherDiagName.replace(/"/g, '&quot;')}"
+            oninput="otherDiagName = this.value; saveDraft();" />
+        </div>
+        <div>
+          <label style="font-size:0.8rem; margin-bottom:3px; color:var(--accent);">ታካሚ ብዛት</label>
+          <input type="number" min="0" placeholder="" value="${otherVal}"
+            oninput="otherDiagCount = Math.max(0, Number(this.value || 0)); updateClinicSum();" />
+        </div>
+      </div>
+    `;
+
+    box.innerHTML = (itemsHtml || '<div style="padding:8px; color:var(--muted);">ተመሳሳይ ምርመራ አልተገኘም — ከታች Others ላይ ይጻፉ።</div>') + otherHtml;
+  }
+
+  function updateDiagCount(testName, rawVal) {
+    const num = Math.max(0, Number(rawVal || 0));
+    if (num > 0) {
+      diagCounts[testName] = num;
+    } else {
+      delete diagCounts[testName];
+    }
+    updateClinicSum();
+  }
+
+  function getDiagTestsSum() {
+    const listSum = Object.values(diagCounts).reduce((a, b) => a + Number(b || 0), 0);
+    return listSum + Number(otherDiagCount || 0);
+  }
+
+  // --- PAGE 3.3: CLINIC REFERRALS (DIAGNOSIS / DIAGNOSTIC TOOL / INTERVENTION) ---
   function addClinicRefRow() {
-    clinicRefs.push({ diagnosis: '', reason: 'Diagnostic / Lab Unavailable', count: 1 });
+    clinicRefs.push({ category: 'For Diagnosis', detail: '', count: 0 });
     renderClinicRefs();
     saveDraft();
   }
@@ -781,14 +905,13 @@
     const container = document.getElementById('clinicRefList');
     container.innerHTML = clinicRefs.map((item, idx) => `
       <div class="list-row-4">
-        <input type="text" placeholder="የሕመም ዓይነት / ምርመራ (ለምሳሌ፡ CBC, Ultrasound)" value="${item.diagnosis}" onchange="clinicRefs[${idx}].diagnosis = this.value; saveDraft();" />
-        <select onchange="clinicRefs[${idx}].reason = this.value; saveDraft();">
-          <option ${item.reason==='Diagnostic / Lab Unavailable'?'selected':''}>Diagnostic / Lab Unavailable</option>
-          <option ${item.reason==='Drug / Supply Stock-out'?'selected':''}>Drug / Supply Stock-out</option>
-          <option ${item.reason==='Equipment Breakdown'?'selected':''}>Equipment Breakdown</option>
-          <option ${item.reason==='Specialist / Service Unavailable'?'selected':''}>Specialist / Service Unavailable</option>
+        <select onchange="clinicRefs[${idx}].category = this.value; saveDraft();">
+          <option value="For Diagnosis" ${item.category==='For Diagnosis'?'selected':''}>ለ Diagnosis (ምርመራ/ልየታ)</option>
+          <option value="For Diagnostic Tool" ${item.category==='For Diagnostic Tool'?'selected':''}>ለ Diagnostic Tool (መሣሪያ)</option>
+          <option value="For Intervention" ${item.category==='For Intervention'?'selected':''}>ለ Intervention (ሕክምና/ቀዶ ጥገና)</option>
         </select>
-        <input type="number" min="0" placeholder="ታካሚ ብዛት" value="${item.count}" oninput="clinicRefs[${idx}].count = Math.max(0, Number(this.value)); updateClinicSum();" />
+        <input type="text" placeholder="ዝርዝር ምክንያት / ሕመም ይጻፉ..." value="${item.detail || ''}" onchange="clinicRefs[${idx}].detail = this.value; saveDraft();" />
+        <input type="number" min="0" placeholder="ታካሚ ብዛት" value="${item.count || ''}" oninput="clinicRefs[${idx}].count = Math.max(0, Number(this.value || 0)); updateClinicSum();" />
         <button class="btn btn-danger" onclick="clinicRefs.splice(${idx},1); renderClinicRefs(); saveDraft();">X</button>
       </div>
     `).join('');
@@ -796,9 +919,37 @@
   }
 
   function updateClinicSum() {
-    const sum = clinicRefs.reduce((a, b) => a + Number(b.count || 0), 0);
-    document.getElementById('refClinicTotalVal').textContent = sum;
+    const diagSum = getDiagTestsSum();
+    document.getElementById('diagTestsTotalVal').textContent = diagSum;
+    const reasonSum = clinicRefs.reduce((a, b) => a + Number(b.count || 0), 0);
+    document.getElementById('refClinicTotalVal').textContent = diagSum + reasonSum;
     saveDraft();
+  }
+
+  function buildCombinedClinicRefs() {
+    const combined = [];
+    Object.entries(diagCounts).forEach(([test, count]) => {
+      if (Number(count) > 0) {
+        combined.push({ diagnosis: test, reason: 'For Diagnostic Tool / Investigation', count: Number(count) });
+      }
+    });
+    if (Number(otherDiagCount) > 0) {
+      combined.push({
+        diagnosis: otherDiagName.trim() ? `Other: ${otherDiagName.trim()}` : 'Other Diagnostic Test',
+        reason: 'For Diagnostic Tool / Investigation',
+        count: Number(otherDiagCount)
+      });
+    }
+    clinicRefs.forEach(item => {
+      if (Number(item.count) > 0 || (item.detail && item.detail.trim())) {
+        combined.push({
+          diagnosis: item.detail ? item.detail.trim() : item.category,
+          reason: item.category,
+          count: Number(item.count || 0)
+        });
+      }
+    });
+    return combined;
   }
 
   // --- OFFLINE DRAFT ---
@@ -810,7 +961,7 @@
       opdSurgical: document.getElementById('opdSurgical').value,
       opdPediatrics: document.getElementById('opdPediatrics').value,
       opdMaternal: document.getElementById('opdMaternal').value,
-      availMeds, scarcityMeds, clinicRefs
+      availMeds, scarcityMeds, diagCounts, otherDiagName, otherDiagCount, clinicRefs
     };
     localStorage.setItem('hsmp_biweekly_draft', JSON.stringify(draft));
   }
@@ -828,24 +979,34 @@
       document.getElementById('opdMaternal').value = d.opdMaternal || 0;
       availMeds = d.availMeds || [];
       scarcityMeds = d.scarcityMeds || [];
+      diagCounts = d.diagCounts || {};
+      otherDiagName = d.otherDiagName || '';
+      otherDiagCount = d.otherDiagCount || 0;
       clinicRefs = d.clinicRefs || clinicRefs;
       calcOpd();
       renderMedList('avail');
       renderMedList('scarcity');
+      renderDiagTestsList('');
       renderClinicRefs();
     } catch (e) {}
   }
 
   // --- REVIEW & SUBMIT ---
   function openReview() {
+    const diagListHtml = Object.entries(diagCounts)
+      .filter(([, c]) => Number(c) > 0)
+      .map(([t, c]) => `${t}: <strong>${c}</strong>`)
+      .concat(Number(otherDiagCount) > 0 ? [`${otherDiagName || 'Other'}: <strong>${otherDiagCount}</strong>`] : [])
+      .join(' | ') || 'የለም';
+
     const html = `
       <table>
         <tr><th>ሆስፒታል / ዞን</th><td>${document.getElementById('bioHospital').value} (${document.getElementById('bioZone').value})</td></tr>
         <tr><th>የሪፖርት ጊዜ</th><td>${document.getElementById('periodStart').value} እስከ ${document.getElementById('periodEnd').value}</td></tr>
-        <tr><th>OPD ታካሚዎች (Medical / Surgical / Pedi / Mat)</th><td>${document.getElementById('opdMedical').value} / ${document.getElementById('opdSurgical').value} / ${document.getElementById('opdPediatrics').value} / ${document.getElementById('opdMaternal').value} (<strong>ድምር: ${document.getElementById('opdTotalVal').textContent}</strong>)</td></tr>
-        <tr><th>በሆስፒታሉ የነበሩ መድኃኒቶች ድምር</th><td><strong>${document.getElementById('availMedTotalVal').textContent}</strong></td></tr>
-        <tr><th>ወደ ግል ፋርማሲ የተላኩ ታካሚዎች</th><td><strong>${document.getElementById('refPharmacyTotalVal').textContent}</strong></td></tr>
-        <tr><th>ወደ ግል ክሊኒክ የተላኩ ታካሚዎች</th><td><strong>${document.getElementById('refClinicTotalVal').textContent}</strong></td></tr>
+        <tr><th>1. በ 2 ሳምንት ውስጥ በሆስፒታል የታከሙ OPD ታካሚዎች</th><td>Medical (${document.getElementById('opdMedical').value}), Surgical (${document.getElementById('opdSurgical').value}), Pedi (${document.getElementById('opdPediatrics').value}), Mat (${document.getElementById('opdMaternal').value}) — <strong>ድምር: ${document.getElementById('opdTotalVal').textContent}</strong></td></tr>
+        <tr><th>2. ወደ ግል መድኃኒት ቤት የሄዱ ታካሚዎች</th><td><strong>${document.getElementById('refPharmacyTotalVal').textContent}</strong></td></tr>
+        <tr><th>3ሀ. ለምርመራ ወደ ግል ክሊኒክ የተላኩ (Auto-Sum)</th><td><strong>${document.getElementById('diagTestsTotalVal').textContent}</strong><br><small>${diagListHtml}</small></td></tr>
+        <tr><th>3ለ. ወደ ግል ክሊኒክ የተላኩ አጠቃላይ ድምር (Diagnosis / Tool / Intervention)</th><td><strong>${document.getElementById('refClinicTotalVal').textContent}</strong></td></tr>
       </table>
     `;
     document.getElementById('reviewContent').innerHTML = html;
@@ -877,7 +1038,7 @@
         refPharmacyTotal: document.getElementById('refPharmacyTotalVal').textContent,
         refPharmacyList: scarcityMeds,
         refClinicTotal: document.getElementById('refClinicTotalVal').textContent,
-        refClinicList: clinicRefs
+        refClinicList: buildCombinedClinicRefs()
       }
     };
 
@@ -956,9 +1117,9 @@
 
     document.getElementById('modalContent').innerHTML = `
       <p><strong>Report ID:</strong> ${r.reportId} | <strong>ሆስፒታል:</strong> ${r.hospitalName} (${r.hospitalLevel})</p>
-      <p><strong>OPD ዝርዝር:</strong> Medical (${r.opdMedical}), Surgical (${r.opdSurgical}), Pediatrics (${r.opdPediatrics}), Maternal (${r.opdMaternal})</p>
-      <h4>ወደ ግል ፋርማሲ የተላኩ መድኃኒቶች ዝርዝር</h4><ul>${pharmHtml}</ul>
-      <h4>ወደ ግል ክሊኒክ የተላኩ ምክንያቶች ዝርዝር</h4><ul>${clinicHtml}</ul>
+      <p><strong>1. OPD ዝርዝር:</strong> Medical (${r.opdMedical}), Surgical (${r.opdSurgical}), Pediatrics (${r.opdPediatrics}), Maternal (${r.opdMaternal}) — <strong>ድምር: ${r.opdTotal}</strong></p>
+      <h4>2. ወደ ግል ፋርማሲ የተላኩ መድኃኒቶች ዝርዝር (ድምር: ${r.refPharmacyTotal})</h4><ul>${pharmHtml}</ul>
+      <h4>3. ወደ ግል ክሊኒክ የተላኩ ምክንያቶችና ምርመራዎች (ድምር: ${r.refClinicTotal})</h4><ul>${clinicHtml}</ul>
     `;
     document.getElementById('detailModal').classList.remove('hidden');
   }
