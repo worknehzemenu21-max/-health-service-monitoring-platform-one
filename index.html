@@ -80,25 +80,19 @@
       padding: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px;
     }
     .suggestions {
-      border: 1px solid var(--border); border-radius: 7px; max-height: 150px; overflow-y: auto;
+      border: 1px solid var(--border); border-radius: 7px; max-height: 160px; overflow-y: auto;
       background: #fff; margin-top: 4px; display: none;
     }
     .suggestion-item { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
     .suggestion-item:hover { background: var(--primary-light); }
-    .diag-dropdown {
-      border: 1px solid var(--border); border-radius: 8px; max-height: 290px; overflow-y: auto;
-      background: #fff; margin-top: 6px; padding: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    .cat-box {
+      border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 16px; background: #f8fafc;
     }
-    .diag-item-row {
-      display: grid; grid-template-columns: 1fr 95px; gap: 10px; align-items: center;
-      padding: 7px 10px; border-bottom: 1px solid #f1f5f9;
+    .cat-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #e8f1fa; padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; font-weight: 700;
     }
-    .diag-item-row:last-child { border-bottom: none; }
-    .diag-item-row input { text-align: center; font-weight: 700; }
-    .diag-other-box {
-      background: #f0fdf4; border: 1px dashed var(--accent); border-radius: 8px;
-      padding: 10px; margin-top: 8px; display: grid; grid-template-columns: 1.5fr 110px; gap: 10px; align-items: center;
-    }
+    .cat-sum { font-size: 1.15rem; color: var(--primary); font-weight: 800; }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
     .kpi-card {
       background: #fff; border: 1px solid #e2e8f0; border-top: 4px solid var(--primary);
@@ -230,7 +224,7 @@
     <div class="grid-2">
       <div>
         <label>የሙያ ዘርፍ ፈልግ (በሚጀምር ፊደል ያጣራል)</label>
-        <input type="text" id="profSearchInput" placeholder="ለምሳሌ፡ Nurse, General Practitioner, Pharmacist..." oninput="filterProfessions(this.value)" />
+        <input type="text" id="profSearchInput" placeholder="ለምሳሌ፡ Nurse, General Practitioner, Pharmacist..." onfocus="filterProfessions(this.value || ' ')" oninput="filterProfessions(this.value)" />
         <div id="profSuggestions" class="suggestions"></div>
       </div>
       <div class="summary-box" style="margin:0;">
@@ -240,16 +234,22 @@
     </div>
     <div id="profListContainer" style="margin-top: 10px;"></div>
 
-    <h3>1.9 በግል የሕክምና አገልግሎት (Private Client) የሚሰሩ ባለሙያዎች</h3>
+    <h3>1.9 የግል ክሊኒክ ያላቸው ነገር ግን በሆስፒታል የሚሠሩ ባለሙያዎች</h3>
     <div class="grid-2">
       <div>
-        <label>በግል አገልግሎት የሚሰጡ ባለሙያዎች ጠቅላላ ብዛት</label>
-        <input type="number" min="0" id="bioPrivateProfs" value="0" />
+        <label>ባለሙያውን በሙያው ፈልግ (Search by Profession)</label>
+        <input type="text" id="privProfSearchInput" placeholder="ለምሳሌ፡ GP, Nurse, Specialist..." onfocus="filterPrivProfessions(this.value || ' ')" oninput="filterPrivProfessions(this.value)" />
+        <div id="privProfSuggestions" class="suggestions"></div>
       </div>
-      <div>
-        <label>ተጨማሪ የባለሙያዎች ስም / ደረጃ / የሥራ ቦታ ማስታወሻ</label>
-        <input type="text" id="bioPrivateNotes" placeholder="ዝርዝር ማስታወሻ እዚህ ይጻፉ" />
+      <div class="summary-box" style="margin:0; background:#f0fdfa; border-left-color:var(--accent);">
+        <span>የግል ክሊኒክ ያላቸው ባለሙያዎች ድምር (Auto-Sum):</span>
+        <span class="val" style="color:var(--accent);" id="privProfsAutoSumVal">0</span>
       </div>
+    </div>
+    <div id="privProfListContainer" style="margin-top: 10px;"></div>
+    <div style="margin-top: 10px;">
+      <label>ተጨማሪ የባለሙያዎች ስም / ደረጃ / የሥራ ቦታ ማስታወሻ</label>
+      <input type="text" id="bioPrivateNotes" placeholder="ዝርዝር ማስታወሻ እዚህ ይጻፉ" />
     </div>
 
     <div class="footer-actions">
@@ -274,7 +274,7 @@
       </div>
     </div>
 
-    <h3>2.1 ዓላማ 1፡ በዚህ ሁለት ሳምንት በሆስፒታል የታከሙ OPD ታካሚዎች ብዛት (በ 4ቱ ዘርፎች)</h3>
+    <h3>2.1 በዚህ ሁለት ሳምንት በ OPD የታዩ ታካሚዎች ብዛት (በ 4ቱ ዘርፎች)</h3>
     <div class="grid-4">
       <div>
         <label>ሜዲካል (Medical)</label>
@@ -294,7 +294,7 @@
       </div>
     </div>
     <div class="summary-box">
-      <span>በ 2 ሳምንት ውስጥ በሆስፒታል የታከሙ OPD ታካሚዎች ድምር (Total OPD Patients)</span>
+      <span>የ OPD ታካሚዎች ድምር (Total OPD Patients)</span>
       <span class="val" id="opdTotalVal">0</span>
     </div>
 
@@ -325,7 +325,7 @@
   <section id="page3" class="card hidden">
     <h2>ገጽ 3፡ የአገልግሎት እጥረት በሆስፒታል (Service Scarcity in Hospital)</h2>
 
-    <h3>3.1 ዓላማ 2፡ በሆስፒታሉ መድኃኒት አጥቶ ወደ ግል መድኃኒት ቤት (Private Pharmacy) የተላከ ታካሚ</h3>
+    <h3>3.1 በሆስፒታሉ መድኃኒት አጥቶ ወደ ግል መድኃኒት ቤት (Private Pharmacy) የተላከ ታካሚ እና የጠፋ መድኃኒት</h3>
     <div class="grid-2">
       <div>
         <label>የጠፋውን መድኃኒት ስም ይፈልጉ</label>
@@ -338,31 +338,69 @@
     </div>
     <div id="scarcityMedList" style="margin-top: 10px;"></div>
     <div class="summary-box">
-      <span>ወደ ግል መድኃኒት ቤት የተላኩ ታካሚዎች ድምር (Total Private Pharmacy Referrals)</span>
+      <span>ወደ ግል መድኃኒት ቤት የተላኩ ታካሚዎች ድምር (Total)</span>
       <span class="val" id="refPharmacyTotalVal">0</span>
     </div>
 
-    <h3>3.2 ዓላማ 3 (ተጨማሪ ክፍል)፡ ለምርመራ ወደ ግል ክሊኒክ የተላኩ ታካሚዎች እና የምርመራ ዓይነቶች</h3>
-    <p style="font-size:0.88rem; color:var(--muted);">ከታች ያለውን Search bar ሲነኩ የምርመራ ዓይነቶች (<strong>EEG</strong> ጨምሮ) ፊት ለፊታቸው ባዶ ቁጥር ማስገቢያ ሳጥን ይዘው ይወጣሉ። ለእያንዳንዱ ምርመራ የተላኩ ታካሚዎችን ቁጥር ያስገቡ (በራስ-ሰር ይደመራል)።</p>
-    <div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-        <label style="margin:0;">የምርመራ ዓይነት ይፈልጉ ወይም ዝርዝሩን ይክፈቱ (Search Diagnostic Tests)</label>
-        <button type="button" class="btn btn-outline btn-sm" onclick="toggleDiagDropdown()">ዝርዝሩን ክፈት / ዝጋ</button>
+    <h3>3.3 ታካሚው ወደ ግል ክሊኒክ የተላከው ለምን ምክንያት ነው?</h3>
+    <p style="font-size:0.88rem; color:var(--muted);">ለ<strong>Diagnosis</strong>፣ ለ<strong>Diagnostic Tool</strong> ወይም ለ<strong>Intervention</strong> ሲነኩ የመፈለጊያ ዝርዝር ይከፈታል፤ ስትመርጡ ከፊት ለፊቱ ባዶ የቁጥር ሳጥን ይመጣል፣ በራሱም Auto-Sum ይደምራል።</p>
+
+    <!-- A. FOR DIAGNOSIS -->
+    <div class="cat-box">
+      <div class="cat-header">
+        <span>ለ Diagnosis (ምርመራ / ልየታ) የተላኩ ታካሚዎች</span>
+        <span class="cat-sum">Auto-Sum: <span id="sumDiagnosisVal">0</span></span>
       </div>
-      <input type="text" id="diagSearchInput" placeholder="Search bar ይንኩ (ለምሳሌ፡ CBC, Ultrasound, X-Ray, CT Scan, MRI, ECG, EEG...)" onfocus="openDiagDropdown()" oninput="renderDiagTestsList(this.value)" />
-      <div id="diagTestsContainer" class="diag-dropdown hidden"></div>
-    </div>
-    <div class="summary-box" style="background:#f0fdfa; border-left-color:var(--accent);">
-      <span>ለምርመራ (Diagnostic Tests) ወደ ግል ክሊኒክ የተላኩ ታካሚዎች ድምር (Auto-Sum)</span>
-      <span class="val" style="color:var(--accent);" id="diagTestsTotalVal">0</span>
+      <div class="grid-2">
+        <div>
+          <input type="text" id="searchDiagnosisInput" placeholder="ለ Diagnosis ፈልግ (Search)..." onfocus="filterCategoryItems('diagnosis', this.value || ' ')" oninput="filterCategoryItems('diagnosis', this.value)" />
+          <div id="sugDiagnosis" class="suggestions"></div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="addCategoryItem('diagnosis', 'Others (ሌላ Diagnosis)')">+ Others</button>
+        </div>
+      </div>
+      <div id="listDiagnosis" style="margin-top:8px;"></div>
     </div>
 
-    <h3>3.3 ዓላማ 3፡ ወደ ግል ክሊኒክ የተላኩ ታካሚዎች በምክንያት (Diagnosis / Diagnostic Tool / Intervention)</h3>
-    <p style="font-size:0.88rem; color:var(--muted);">ወደ ግል ክሊኒክ የተላኩ ታካሚዎችን ምክንያት (ለ<strong>Diagnosis</strong>፣ ለ<strong>Diagnostic tool</strong> ወይም ለ<strong>Intervention</strong>) እና ዝርዝር ሁኔታውን ይመዝግቡ።</p>
-    <div id="clinicRefList"></div>
-    <button class="btn btn-outline" onclick="addClinicRefRow()">+ Add More (ሌላ ታካሚ / ምክንያት ጨምር)</button>
+    <!-- B. FOR DIAGNOSTIC TOOL -->
+    <div class="cat-box">
+      <div class="cat-header">
+        <span>ለ Diagnostic Tool (ምርመራ መሣሪያ — EEG ጨምሮ) የተላኩ ታካሚዎች</span>
+        <span class="cat-sum">Auto-Sum: <span id="sumDiagToolVal">0</span></span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <input type="text" id="searchDiagToolInput" placeholder="ለ Diagnostic Tool ፈልግ (Ultrasound, X-Ray, CT, MRI, ECG, EEG, CBC...)" onfocus="filterCategoryItems('diagTool', this.value || ' ')" oninput="filterCategoryItems('diagTool', this.value)" />
+          <div id="sugDiagTool" class="suggestions"></div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="addCategoryItem('diagTool', 'Others (ሌላ Diagnostic Tool)')">+ Others</button>
+        </div>
+      </div>
+      <div id="listDiagTool" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- C. FOR INTERVENTION -->
+    <div class="cat-box">
+      <div class="cat-header">
+        <span>ለ Intervention (ሕክምና / ቀዶ ጥገና / ጣልቃ ገብነት) የተላኩ ታካሚዎች</span>
+        <span class="cat-sum">Auto-Sum: <span id="sumInterventionVal">0</span></span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <input type="text" id="searchInterventionInput" placeholder="ለ Intervention ፈልግ (Search)..." onfocus="filterCategoryItems('intervention', this.value || ' ')" oninput="filterCategoryItems('intervention', this.value)" />
+          <div id="sugIntervention" class="suggestions"></div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="addCategoryItem('intervention', 'Others (ሌላ Intervention)')">+ Others</button>
+        </div>
+      </div>
+      <div id="listIntervention" style="margin-top:8px;"></div>
+    </div>
+
     <div class="summary-box">
-      <span>ወደ ግል ክሊኒክ የተላኩ ታካሚዎች አጠቃላይ ድምር (ምርመራ + ሌሎች ምክንያቶች Auto-Sum)</span>
+      <span>ወደ ግል ክሊኒክ የተላኩ ታካሚዎች ጠቅላላ ብዛት (Auto-Sum)</span>
       <span class="val" id="refClinicTotalVal">0</span>
     </div>
 
@@ -500,7 +538,6 @@
 </div>
 
 <script>
-  // መሠረታዊ የሙያ ዘርፎች እና መድኃኒቶች ዝርዝር
   const PROFESSIONS = [
     "General Practitioner (GP)", "Specialist Physician", "Emergency & Critical Care Nurse",
     "BSc Comprehensive Nurse", "Clinical Nurse", "Midwife (BSc/Diploma)", "Health Officer (HO)",
@@ -522,8 +559,21 @@
     "Salbutamol Inhaler / Nebulizer", "Tetanus Antitoxin (TAT)", "Tramadol 50mg/ml Injection"
   ];
 
-  // የምርመራ ዓይነቶች (EEG ጨምሮ)
-  const DIAGNOSTIC_TESTS = [
+  const DIAGNOSIS_OPTIONS = [
+    "Hypertension / Cardiovascular Diagnosis",
+    "Diabetes Mellitus / Endocrine Diagnosis",
+    "Respiratory / Pneumonia Diagnosis",
+    "Gastrointestinal / Peptic / Abdominal Diagnosis",
+    "Neurological / Seizure Diagnosis",
+    "Obstetric / Gynecologic Diagnosis",
+    "Pediatric / Neonatal Diagnosis",
+    "Infectious / Febrile Illness Diagnosis",
+    "Renal / Urinary Tract Diagnosis",
+    "Musculoskeletal / Trauma Diagnosis",
+    "Others (ሌላ Diagnosis)"
+  ];
+
+  const DIAG_TOOL_OPTIONS = [
     "CBC (Complete Blood Count)",
     "Urinalysis",
     "Stool Examination",
@@ -543,26 +593,36 @@
     "ECG (Electrocardiography)",
     "EEG (Electroencephalography)",
     "Echocardiography",
-    "Endoscopy"
+    "Endoscopy",
+    "Others (ሌላ Diagnostic Tool)"
+  ];
+
+  const INTERVENTION_OPTIONS = [
+    "Minor / Major Surgical Intervention",
+    "Obstetric / Cesarean Intervention",
+    "Endoscopic / Biopsy Intervention",
+    "Dialysis / Specialized Medical Intervention",
+    "Orthopedic / Fracture Reduction Intervention",
+    "Ophthalmic / ENT Intervention",
+    "ICU / Critical Care Intervention",
+    "Others (ሌላ Intervention)"
   ];
 
   let currentUser = null;
   let bioLocked = false;
   let profItems = [];
+  let privProfItems = [];
   let availMeds = [];
   let scarcityMeds = [];
-  let diagCounts = {};
-  let otherDiagName = '';
-  let otherDiagCount = 0;
-  let clinicRefs = [{ category: 'For Diagnosis', detail: '', count: 0 }];
+  let catDiagnosisItems = [];
+  let catDiagToolItems = [];
+  let catInterventionItems = [];
   let adminDataCache = { reports: [], users: [], zones: [] };
 
-  // Initialization
   window.onload = () => {
     const savedUrl = localStorage.getItem('hsmp_gas_url') || '';
     document.getElementById('gasUrlInput').value = savedUrl;
-    renderDiagTestsList('');
-    renderClinicRefs();
+    renderCategoryLists();
     loadDraft();
   };
 
@@ -653,10 +713,11 @@
         document.getElementById('bioHospital').value = d.hospitalName || hospitalName;
         document.getElementById('bioLevel').value = d.hospitalLevel || 'Primary Hospital';
         document.getElementById('bioPopulation').value = d.population || '';
-        document.getElementById('bioPrivateProfs').value = d.privateClientProfs || 0;
+        privProfItems = Array.isArray(d.privateClientProfsList) ? d.privateClientProfsList : [];
         document.getElementById('bioPrivateNotes').value = d.privateClientNotes || '';
         profItems = d.professionalsList || [];
         renderProfList();
+        renderPrivProfList();
         setBioLock(true, d.lastUpdated);
       }
     } catch (e) {}
@@ -664,7 +725,7 @@
 
   function setBioLock(locked, dateStr) {
     bioLocked = locked;
-    const fields = ['bioCountry', 'bioRegion', 'bioZone', 'bioWoreda', 'bioHospital', 'bioLevel', 'bioPopulation', 'bioPrivateProfs', 'bioPrivateNotes', 'profSearchInput'];
+    const fields = ['bioCountry', 'bioRegion', 'bioZone', 'bioWoreda', 'bioHospital', 'bioLevel', 'bioPopulation', 'bioPrivateNotes', 'profSearchInput', 'privProfSearchInput'];
     fields.forEach(id => document.getElementById(id).disabled = locked);
     const banner = document.getElementById('bioStatusBanner');
     if (locked) {
@@ -674,6 +735,7 @@
       banner.classList.add('hidden');
     }
     renderProfList();
+    renderPrivProfList();
   }
 
   function toggleBioLock() {
@@ -682,9 +744,9 @@
 
   function filterProfessions(q) {
     const box = document.getElementById('profSuggestions');
-    if (!q.trim()) { box.style.display = 'none'; return; }
-    const matches = PROFESSIONS.filter(p => p.toLowerCase().includes(q.toLowerCase()));
-    box.innerHTML = matches.map(m => `<div class="suggestion-item" onclick="addProfession('${m}')">${m}</div>`).join('');
+    const cleanQ = (q || '').trim().toLowerCase();
+    const matches = cleanQ ? PROFESSIONS.filter(p => p.toLowerCase().includes(cleanQ)) : PROFESSIONS;
+    box.innerHTML = matches.map(m => `<div class="suggestion-item" onclick="addProfession('${m.replace(/'/g, "\\'")}')">${m}</div>`).join('');
     box.style.display = matches.length ? 'block' : 'none';
   }
 
@@ -692,7 +754,7 @@
     document.getElementById('profSuggestions').style.display = 'none';
     document.getElementById('profSearchInput').value = '';
     if (!profItems.find(p => p.name === name)) {
-      profItems.push({ name, count: 1 });
+      profItems.push({ name, count: '' });
       renderProfList();
     }
   }
@@ -702,7 +764,7 @@
     container.innerHTML = profItems.map((item, idx) => `
       <div class="list-row">
         <span><strong>${item.name}</strong></span>
-        <input type="number" min="0" value="${item.count}" ${bioLocked ? 'disabled' : ''} onchange="profItems[${idx}].count = Math.max(0, Number(this.value)); updateProfSum();" />
+        <input type="number" min="0" placeholder="" value="${item.count === '' ? '' : item.count}" ${bioLocked ? 'disabled' : ''} oninput="profItems[${idx}].count = this.value === '' ? '' : Math.max(0, Number(this.value)); updateProfSum();" />
         ${bioLocked ? '' : `<button class="btn btn-danger" onclick="profItems.splice(${idx},1); renderProfList();">X</button>`}
       </div>
     `).join('');
@@ -712,6 +774,40 @@
   function updateProfSum() {
     const sum = profItems.reduce((acc, i) => acc + Number(i.count || 0), 0);
     document.getElementById('totalProfsVal').textContent = sum;
+  }
+
+  function filterPrivProfessions(q) {
+    const box = document.getElementById('privProfSuggestions');
+    const cleanQ = (q || '').trim().toLowerCase();
+    const matches = cleanQ ? PROFESSIONS.filter(p => p.toLowerCase().includes(cleanQ)) : PROFESSIONS;
+    box.innerHTML = matches.map(m => `<div class="suggestion-item" onclick="addPrivProfession('${m.replace(/'/g, "\\'")}')">${m}</div>`).join('');
+    box.style.display = matches.length ? 'block' : 'none';
+  }
+
+  function addPrivProfession(name) {
+    document.getElementById('privProfSuggestions').style.display = 'none';
+    document.getElementById('privProfSearchInput').value = '';
+    if (!privProfItems.find(p => p.name === name)) {
+      privProfItems.push({ name, count: '' });
+      renderPrivProfList();
+    }
+  }
+
+  function renderPrivProfList() {
+    const container = document.getElementById('privProfListContainer');
+    container.innerHTML = privProfItems.map((item, idx) => `
+      <div class="list-row">
+        <span><strong>${item.name}</strong></span>
+        <input type="number" min="0" placeholder="" value="${item.count === '' ? '' : item.count}" ${bioLocked ? 'disabled' : ''} oninput="privProfItems[${idx}].count = this.value === '' ? '' : Math.max(0, Number(this.value)); updatePrivProfSum();" />
+        ${bioLocked ? '' : `<button class="btn btn-danger" onclick="privProfItems.splice(${idx},1); renderPrivProfList();">X</button>`}
+      </div>
+    `).join('');
+    updatePrivProfSum();
+  }
+
+  function updatePrivProfSum() {
+    const sum = privProfItems.reduce((acc, i) => acc + Number(i.count || 0), 0);
+    document.getElementById('privProfsAutoSumVal').textContent = sum;
   }
 
   async function saveBiographicAndNext() {
@@ -726,6 +822,7 @@
     }
 
     if (!bioLocked) {
+      const privTotal = Number(document.getElementById('privProfsAutoSumVal').textContent || 0);
       const payload = {
         action: 'save_biographic',
         data: {
@@ -734,7 +831,8 @@
           population: Number(population),
           totalProfessionals: Number(document.getElementById('totalProfsVal').textContent),
           professionalsList: profItems,
-          privateClientProfs: Number(document.getElementById('bioPrivateProfs').value || 0),
+          privateClientProfs: privTotal,
+          privateClientProfsList: privProfItems,
           privateClientNotes: document.getElementById('bioPrivateNotes').value.trim()
         }
       };
@@ -763,7 +861,7 @@
     const box = document.getElementById(boxId);
     if (!q.trim()) { box.style.display = 'none'; return; }
     const matches = MEDICINES.filter(m => m.toLowerCase().includes(q.toLowerCase()));
-    box.innerHTML = matches.map(m => `<div class="suggestion-item" onclick="addMedicineRow('${mode}', '${m}')">${m}</div>`).join('');
+    box.innerHTML = matches.map(m => `<div class="suggestion-item" onclick="addMedicineRow('${mode}', '${m.replace(/'/g, "\\'")}')">${m}</div>`).join('');
     box.style.display = matches.length ? 'block' : 'none';
   }
 
@@ -771,12 +869,12 @@
     if (mode === 'avail') {
       document.getElementById('medAvailSuggestions').style.display = 'none';
       document.getElementById('medSearchInput').value = '';
-      availMeds.push({ name: name || '', qty: 1 });
+      availMeds.push({ name: name || '', qty: '' });
       renderMedList('avail');
     } else {
       document.getElementById('medScarcitySuggestions').style.display = 'none';
       document.getElementById('scarcityMedSearch').value = '';
-      scarcityMeds.push({ name: name || '', patients: 1 });
+      scarcityMeds.push({ name: name || '', patients: '' });
       renderMedList('scarcity');
     }
     saveDraft();
@@ -788,7 +886,7 @@
       container.innerHTML = availMeds.map((item, idx) => `
         <div class="list-row">
           <input type="text" placeholder="የመድኃኒት ስም" value="${item.name}" onchange="availMeds[${idx}].name = this.value; saveDraft();" />
-          <input type="number" min="0" placeholder="ብዛት" value="${item.qty}" oninput="availMeds[${idx}].qty = Math.max(0, Number(this.value)); updateMedSums();" />
+          <input type="number" min="0" placeholder="" value="${item.qty === '' ? '' : item.qty}" oninput="availMeds[${idx}].qty = this.value === '' ? '' : Math.max(0, Number(this.value)); updateMedSums();" />
           <button class="btn btn-danger" onclick="availMeds.splice(${idx},1); renderMedList('avail'); saveDraft();">X</button>
         </div>
       `).join('');
@@ -797,7 +895,7 @@
       container.innerHTML = scarcityMeds.map((item, idx) => `
         <div class="list-row">
           <input type="text" placeholder="የጠፋ መድኃኒት ስም" value="${item.name}" onchange="scarcityMeds[${idx}].name = this.value; saveDraft();" />
-          <input type="number" min="0" placeholder="የታካሚ ብዛት" value="${item.patients}" oninput="scarcityMeds[${idx}].patients = Math.max(0, Number(this.value)); updateMedSums();" />
+          <input type="number" min="0" placeholder="" value="${item.patients === '' ? '' : item.patients}" oninput="scarcityMeds[${idx}].patients = this.value === '' ? '' : Math.max(0, Number(this.value)); updateMedSums();" />
           <button class="btn btn-danger" onclick="scarcityMeds.splice(${idx},1); renderMedList('scarcity'); saveDraft();">X</button>
         </div>
       `).join('');
@@ -827,126 +925,87 @@
     switchTab('page3');
   }
 
-  // --- PAGE 3.2: DIAGNOSTIC TESTS SEARCH + EMPTY BOX + AUTO-SUM ---
-  function openDiagDropdown() {
-    const box = document.getElementById('diagTestsContainer');
-    box.classList.remove('hidden');
-    renderDiagTestsList(document.getElementById('diagSearchInput').value);
+  // --- PAGE 3.3: DIAGNOSIS / DIAGNOSTIC TOOL / INTERVENTION ---
+  function getOptionsForCat(cat) {
+    if (cat === 'diagnosis') return DIAGNOSIS_OPTIONS;
+    if (cat === 'diagTool') return DIAG_TOOL_OPTIONS;
+    return INTERVENTION_OPTIONS;
   }
 
-  function toggleDiagDropdown() {
-    const box = document.getElementById('diagTestsContainer');
-    if (box.classList.contains('hidden')) {
-      openDiagDropdown();
-    } else {
-      box.classList.add('hidden');
+  function getArrayForCat(cat) {
+    if (cat === 'diagnosis') return catDiagnosisItems;
+    if (cat === 'diagTool') return catDiagToolItems;
+    return catInterventionItems;
+  }
+
+  function filterCategoryItems(cat, q) {
+    const sugId = cat === 'diagnosis' ? 'sugDiagnosis' : (cat === 'diagTool' ? 'sugDiagTool' : 'sugIntervention');
+    const box = document.getElementById(sugId);
+    const cleanQ = (q || '').trim().toLowerCase();
+    const opts = getOptionsForCat(cat);
+    const matches = cleanQ ? opts.filter(o => o.toLowerCase().includes(cleanQ)) : opts;
+    box.innerHTML = matches.map(m => `<div class="suggestion-item" onclick="addCategoryItem('${cat}', '${m.replace(/'/g, "\\'")}')">${m}</div>`).join('');
+    box.style.display = matches.length ? 'block' : 'none';
+  }
+
+  function addCategoryItem(cat, label) {
+    const sugId = cat === 'diagnosis' ? 'sugDiagnosis' : (cat === 'diagTool' ? 'sugDiagTool' : 'sugIntervention');
+    const inpId = cat === 'diagnosis' ? 'searchDiagnosisInput' : (cat === 'diagTool' ? 'searchDiagToolInput' : 'searchInterventionInput');
+    document.getElementById(sugId).style.display = 'none';
+    document.getElementById(inpId).value = '';
+    const arr = getArrayForCat(cat);
+    const isOther = label.toLowerCase().includes('others');
+    if (isOther || !arr.find(i => i.label === label)) {
+      arr.push({ label: isOther ? '' : label, isOther, count: '' });
+      renderCategoryLists();
     }
   }
 
-  function renderDiagTestsList(query) {
-    const box = document.getElementById('diagTestsContainer');
-    const q = (query || '').trim().toLowerCase();
-    const filtered = DIAGNOSTIC_TESTS.filter(test => test.toLowerCase().includes(q));
-
-    const itemsHtml = filtered.map(test => {
-      const val = diagCounts[test] ? diagCounts[test] : '';
-      const safeTest = test.replace(/'/g, "\\'");
-      return `
-        <div class="diag-item-row">
-          <span><strong>${test}</strong></span>
-          <input type="number" min="0" placeholder="" value="${val}"
-            oninput="updateDiagCount('${safeTest}', this.value)" />
-        </div>
-      `;
-    }).join('');
-
-    const otherVal = otherDiagCount ? otherDiagCount : '';
-    const otherHtml = `
-      <div class="diag-other-box">
-        <div>
-          <label style="font-size:0.8rem; margin-bottom:3px; color:var(--accent);">Others (ሌላ ምርመራ ስም ይጻፉ)</label>
-          <input type="text" placeholder="የምርመራ ስም ያስገቡ..." value="${otherDiagName.replace(/"/g, '&quot;')}"
-            oninput="otherDiagName = this.value; saveDraft();" />
-        </div>
-        <div>
-          <label style="font-size:0.8rem; margin-bottom:3px; color:var(--accent);">ታካሚ ብዛት</label>
-          <input type="number" min="0" placeholder="" value="${otherVal}"
-            oninput="otherDiagCount = Math.max(0, Number(this.value || 0)); updateClinicSum();" />
-        </div>
-      </div>
-    `;
-
-    box.innerHTML = (itemsHtml || '<div style="padding:8px; color:var(--muted);">ተመሳሳይ ምርመራ አልተገኘም — ከታች Others ላይ ይጻፉ።</div>') + otherHtml;
-  }
-
-  function updateDiagCount(testName, rawVal) {
-    const num = Math.max(0, Number(rawVal || 0));
-    if (num > 0) {
-      diagCounts[testName] = num;
-    } else {
-      delete diagCounts[testName];
-    }
-    updateClinicSum();
-  }
-
-  function getDiagTestsSum() {
-    const listSum = Object.values(diagCounts).reduce((a, b) => a + Number(b || 0), 0);
-    return listSum + Number(otherDiagCount || 0);
-  }
-
-  // --- PAGE 3.3: CLINIC REFERRALS (DIAGNOSIS / DIAGNOSTIC TOOL / INTERVENTION) ---
-  function addClinicRefRow() {
-    clinicRefs.push({ category: 'For Diagnosis', detail: '', count: 0 });
-    renderClinicRefs();
-    saveDraft();
-  }
-
-  function renderClinicRefs() {
-    const container = document.getElementById('clinicRefList');
-    container.innerHTML = clinicRefs.map((item, idx) => `
-      <div class="list-row-4">
-        <select onchange="clinicRefs[${idx}].category = this.value; saveDraft();">
-          <option value="For Diagnosis" ${item.category==='For Diagnosis'?'selected':''}>ለ Diagnosis (ምርመራ/ልየታ)</option>
-          <option value="For Diagnostic Tool" ${item.category==='For Diagnostic Tool'?'selected':''}>ለ Diagnostic Tool (መሣሪያ)</option>
-          <option value="For Intervention" ${item.category==='For Intervention'?'selected':''}>ለ Intervention (ሕክምና/ቀዶ ጥገና)</option>
-        </select>
-        <input type="text" placeholder="ዝርዝር ምክንያት / ሕመም ይጻፉ..." value="${item.detail || ''}" onchange="clinicRefs[${idx}].detail = this.value; saveDraft();" />
-        <input type="number" min="0" placeholder="ታካሚ ብዛት" value="${item.count || ''}" oninput="clinicRefs[${idx}].count = Math.max(0, Number(this.value || 0)); updateClinicSum();" />
-        <button class="btn btn-danger" onclick="clinicRefs.splice(${idx},1); renderClinicRefs(); saveDraft();">X</button>
+  function renderSingleCat(cat, listId, sumId) {
+    const arr = getArrayForCat(cat);
+    const container = document.getElementById(listId);
+    container.innerHTML = arr.map((item, idx) => `
+      <div class="list-row">
+        ${item.isOther
+          ? `<input type="text" placeholder="የOthers ስም ይጻፉ..." value="${item.label}" oninput="getArrayForCat('${cat}')[${idx}].label = this.value; saveDraft();" />`
+          : `<span><strong>${item.label}</strong></span>`
+        }
+        <input type="number" min="0" placeholder="" value="${item.count === '' ? '' : item.count}" oninput="getArrayForCat('${cat}')[${idx}].count = this.value === '' ? '' : Math.max(0, Number(this.value)); updateClinicSum();" />
+        <button class="btn btn-danger" onclick="getArrayForCat('${cat}').splice(${idx},1); renderCategoryLists(); saveDraft();">X</button>
       </div>
     `).join('');
-    updateClinicSum();
+    const sum = arr.reduce((a, b) => a + Number(b.count || 0), 0);
+    document.getElementById(sumId).textContent = sum;
+    return sum;
+  }
+
+  function renderCategoryLists() {
+    const s1 = renderSingleCat('diagnosis', 'listDiagnosis', 'sumDiagnosisVal');
+    const s2 = renderSingleCat('diagTool', 'listDiagTool', 'sumDiagToolVal');
+    const s3 = renderSingleCat('intervention', 'listIntervention', 'sumInterventionVal');
+    document.getElementById('refClinicTotalVal').textContent = s1 + s2 + s3;
   }
 
   function updateClinicSum() {
-    const diagSum = getDiagTestsSum();
-    document.getElementById('diagTestsTotalVal').textContent = diagSum;
-    const reasonSum = clinicRefs.reduce((a, b) => a + Number(b.count || 0), 0);
-    document.getElementById('refClinicTotalVal').textContent = diagSum + reasonSum;
+    renderCategoryLists();
     saveDraft();
   }
 
   function buildCombinedClinicRefs() {
     const combined = [];
-    Object.entries(diagCounts).forEach(([test, count]) => {
-      if (Number(count) > 0) {
-        combined.push({ diagnosis: test, reason: 'For Diagnostic Tool / Investigation', count: Number(count) });
+    catDiagnosisItems.forEach(item => {
+      if (Number(item.count || 0) > 0 || (item.label && item.label.trim())) {
+        combined.push({ diagnosis: item.label || 'Others (Diagnosis)', reason: 'For Diagnosis', count: Number(item.count || 0) });
       }
     });
-    if (Number(otherDiagCount) > 0) {
-      combined.push({
-        diagnosis: otherDiagName.trim() ? `Other: ${otherDiagName.trim()}` : 'Other Diagnostic Test',
-        reason: 'For Diagnostic Tool / Investigation',
-        count: Number(otherDiagCount)
-      });
-    }
-    clinicRefs.forEach(item => {
-      if (Number(item.count) > 0 || (item.detail && item.detail.trim())) {
-        combined.push({
-          diagnosis: item.detail ? item.detail.trim() : item.category,
-          reason: item.category,
-          count: Number(item.count || 0)
-        });
+    catDiagToolItems.forEach(item => {
+      if (Number(item.count || 0) > 0 || (item.label && item.label.trim())) {
+        combined.push({ diagnosis: item.label || 'Others (Diagnostic Tool)', reason: 'For Diagnostic Tool', count: Number(item.count || 0) });
+      }
+    });
+    catInterventionItems.forEach(item => {
+      if (Number(item.count || 0) > 0 || (item.label && item.label.trim())) {
+        combined.push({ diagnosis: item.label || 'Others (Intervention)', reason: 'For Intervention', count: Number(item.count || 0) });
       }
     });
     return combined;
@@ -961,7 +1020,7 @@
       opdSurgical: document.getElementById('opdSurgical').value,
       opdPediatrics: document.getElementById('opdPediatrics').value,
       opdMaternal: document.getElementById('opdMaternal').value,
-      availMeds, scarcityMeds, diagCounts, otherDiagName, otherDiagCount, clinicRefs
+      privProfItems, availMeds, scarcityMeds, catDiagnosisItems, catDiagToolItems, catInterventionItems
     };
     localStorage.setItem('hsmp_biweekly_draft', JSON.stringify(draft));
   }
@@ -977,36 +1036,30 @@
       document.getElementById('opdSurgical').value = d.opdSurgical || 0;
       document.getElementById('opdPediatrics').value = d.opdPediatrics || 0;
       document.getElementById('opdMaternal').value = d.opdMaternal || 0;
+      privProfItems = d.privProfItems || [];
       availMeds = d.availMeds || [];
       scarcityMeds = d.scarcityMeds || [];
-      diagCounts = d.diagCounts || {};
-      otherDiagName = d.otherDiagName || '';
-      otherDiagCount = d.otherDiagCount || 0;
-      clinicRefs = d.clinicRefs || clinicRefs;
+      catDiagnosisItems = d.catDiagnosisItems || [];
+      catDiagToolItems = d.catDiagToolItems || [];
+      catInterventionItems = d.catInterventionItems || [];
       calcOpd();
+      renderPrivProfList();
       renderMedList('avail');
       renderMedList('scarcity');
-      renderDiagTestsList('');
-      renderClinicRefs();
+      renderCategoryLists();
     } catch (e) {}
   }
 
   // --- REVIEW & SUBMIT ---
   function openReview() {
-    const diagListHtml = Object.entries(diagCounts)
-      .filter(([, c]) => Number(c) > 0)
-      .map(([t, c]) => `${t}: <strong>${c}</strong>`)
-      .concat(Number(otherDiagCount) > 0 ? [`${otherDiagName || 'Other'}: <strong>${otherDiagCount}</strong>`] : [])
-      .join(' | ') || 'የለም';
-
     const html = `
       <table>
         <tr><th>ሆስፒታል / ዞን</th><td>${document.getElementById('bioHospital').value} (${document.getElementById('bioZone').value})</td></tr>
         <tr><th>የሪፖርት ጊዜ</th><td>${document.getElementById('periodStart').value} እስከ ${document.getElementById('periodEnd').value}</td></tr>
-        <tr><th>1. በ 2 ሳምንት ውስጥ በሆስፒታል የታከሙ OPD ታካሚዎች</th><td>Medical (${document.getElementById('opdMedical').value}), Surgical (${document.getElementById('opdSurgical').value}), Pedi (${document.getElementById('opdPediatrics').value}), Mat (${document.getElementById('opdMaternal').value}) — <strong>ድምር: ${document.getElementById('opdTotalVal').textContent}</strong></td></tr>
-        <tr><th>2. ወደ ግል መድኃኒት ቤት የሄዱ ታካሚዎች</th><td><strong>${document.getElementById('refPharmacyTotalVal').textContent}</strong></td></tr>
-        <tr><th>3ሀ. ለምርመራ ወደ ግል ክሊኒክ የተላኩ (Auto-Sum)</th><td><strong>${document.getElementById('diagTestsTotalVal').textContent}</strong><br><small>${diagListHtml}</small></td></tr>
-        <tr><th>3ለ. ወደ ግል ክሊኒክ የተላኩ አጠቃላይ ድምር (Diagnosis / Tool / Intervention)</th><td><strong>${document.getElementById('refClinicTotalVal').textContent}</strong></td></tr>
+        <tr><th>OPD ታካሚዎች (Medical / Surgical / Pedi / Mat)</th><td>${document.getElementById('opdMedical').value} / ${document.getElementById('opdSurgical').value} / ${document.getElementById('opdPediatrics').value} / ${document.getElementById('opdMaternal').value} (<strong>ድምር: ${document.getElementById('opdTotalVal').textContent}</strong>)</td></tr>
+        <tr><th>በሆስፒታሉ የነበሩ መድኃኒቶች ድምር</th><td><strong>${document.getElementById('availMedTotalVal').textContent}</strong></td></tr>
+        <tr><th>ወደ ግል ፋርማሲ የተላኩ ታካሚዎች</th><td><strong>${document.getElementById('refPharmacyTotalVal').textContent}</strong></td></tr>
+        <tr><th>ወደ ግል ክሊኒክ የተላኩ (Diagnosis / Tool / Intervention)</th><td>Diagnosis: <strong>${document.getElementById('sumDiagnosisVal').textContent}</strong> | Tool: <strong>${document.getElementById('sumDiagToolVal').textContent}</strong> | Intervention: <strong>${document.getElementById('sumInterventionVal').textContent}</strong> — <strong>ጠቅላላ ድምር: ${document.getElementById('refClinicTotalVal').textContent}</strong></td></tr>
       </table>
     `;
     document.getElementById('reviewContent').innerHTML = html;
@@ -1117,9 +1170,9 @@
 
     document.getElementById('modalContent').innerHTML = `
       <p><strong>Report ID:</strong> ${r.reportId} | <strong>ሆስፒታል:</strong> ${r.hospitalName} (${r.hospitalLevel})</p>
-      <p><strong>1. OPD ዝርዝር:</strong> Medical (${r.opdMedical}), Surgical (${r.opdSurgical}), Pediatrics (${r.opdPediatrics}), Maternal (${r.opdMaternal}) — <strong>ድምር: ${r.opdTotal}</strong></p>
-      <h4>2. ወደ ግል ፋርማሲ የተላኩ መድኃኒቶች ዝርዝር (ድምር: ${r.refPharmacyTotal})</h4><ul>${pharmHtml}</ul>
-      <h4>3. ወደ ግል ክሊኒክ የተላኩ ምክንያቶችና ምርመራዎች (ድምር: ${r.refClinicTotal})</h4><ul>${clinicHtml}</ul>
+      <p><strong>OPD ዝርዝር:</strong> Medical (${r.opdMedical}), Surgical (${r.opdSurgical}), Pediatrics (${r.opdPediatrics}), Maternal (${r.opdMaternal})</p>
+      <h4>ወደ ግል ፋርማሲ የተላኩ መድኃኒቶች ዝርዝር</h4><ul>${pharmHtml}</ul>
+      <h4>ወደ ግል ክሊኒክ የተላኩ ምክንያቶች ዝርዝር</h4><ul>${clinicHtml}</ul>
     `;
     document.getElementById('detailModal').classList.remove('hidden');
   }
@@ -1142,7 +1195,6 @@
     link.click();
   }
 
-  // User Management & Zone Email
   function generateRandomPass() {
     document.getElementById('newPassword').value = 'Hosp@' + Math.floor(1000 + Math.random() * 9000);
   }
