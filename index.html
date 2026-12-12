@@ -676,6 +676,7 @@
 <script>
   const EMBEDDED_GAS_URL = "";
   const EMBEDDED_SHEET_URL = "";
+  const DIRECT_APK_URL = "./tena-mereja.apk";
 
   const PROFESSIONS = [
     "General Practitioner (GP)", "Specialist Physician", "Emergency & Critical Care Nurse",
@@ -815,13 +816,19 @@
             src: iconDataUrl,
             sizes: '192x192',
             type: 'image/png',
-            purpose: 'any maskable'
+            purpose: 'any'
           },
           {
             src: iconDataUrl,
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable'
+            purpose: 'any'
+          },
+          {
+            src: iconDataUrl,
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable'
           }
         ]
       };
@@ -939,18 +946,13 @@
     if (appleIcon) appleIcon.href = dataUrl;
   }
 
-  async function triggerInstallApp() {
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      const choice = await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      if (choice && choice.outcome === 'accepted') {
-        document.getElementById('installBanner').classList.add('hidden');
-        document.getElementById('headerInstallBtn').classList.add('hidden');
-      }
-      return;
-    }
-    alert('አፕሊኬሽኑን በስልክዎ ላይ ለመጫን የChrome የላይኛው ቀኝ ⋮ ምልክትን በመጫን "Install app" ወይም "Add to Home screen" ይምረጡ።');
+  function triggerInstallApp() {
+    const link = document.createElement("a");
+    link.href = DIRECT_APK_URL;
+    link.download = "tena-mereja.apk";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   }
 
   function dismissInstallBanner() {
