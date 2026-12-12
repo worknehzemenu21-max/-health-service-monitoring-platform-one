@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.4)</title>
+  <title>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.5)</title>
   <style>
     :root {
       --primary: #0f4c81;
@@ -128,8 +128,8 @@
 
 <header>
   <div>
-    <h1>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.4)</h1>
-    <p>ከመጀመሪያ ደረጃ ሆስፒታል እስከ ሪፈራል ሆስፒታል — የዞን እና የፕላትፎርም አድሚን Spreadsheet ሪፖርት</p>
+    <h1>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.5)</h1>
+    <p>ሆስፒታል → ዞን አድሚን → ፕላትፎርም አድሚን (ቅደም ተከተሉን የጠበቀ የቁጥጥር ስርዓት)</p>
   </div>
   <div class="user-badge">
     <span id="userStatusText">ተጠቃሚ፡ አልገቡም</span>
@@ -417,175 +417,207 @@
   <!-- ADMIN & REPORTS DASHBOARD -->
   <section id="adminSection" class="card hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-      <h2 style="border:none; margin:0;">አስተዳደር እና የሆስፒታሎች Spreadsheet ሪፖርት (Admin Dashboard)</h2>
+      <h2 id="adminTitle" style="border:none; margin:0;">አስተዳደር እና ሪፖርት (Admin Dashboard)</h2>
       <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-outline btn-sm" onclick="loadAdminDashboard()">አድስ (Refresh)</button>
-        <button class="btn btn-accent btn-sm" onclick="exportReportsCSV()">ሙሉ Spreadsheet (CSV) አውርድ</button>
-        <button class="btn btn-primary btn-sm" id="sendZoneToOwnerBtn" onclick="sendZonalSpreadsheetToOwner()">የዞኑን Spreadsheet ወደ ፕላትፎርም አድሚን ላክ</button>
+        <button class="btn btn-accent btn-sm" id="downloadCsvBtn" onclick="exportReportsCSV()">Spreadsheet (CSV) አውርድ</button>
+        <button class="btn btn-primary btn-sm hidden" id="sendZoneToOwnerBtn" onclick="sendZonalSpreadsheetToOwner()">የዞኑን Spreadsheet ወደ ፕላትፎርም አድሚን ላክ</button>
         <button class="btn btn-outline btn-sm" onclick="window.print()">Print / PDF</button>
       </div>
     </div>
 
-    <div class="alert alert-info" style="margin-top:12px;">
-      <strong>የSpreadsheet ሪፖርት ቅርጽ፡</strong> የሚወርደው ወይም ወደ ፕላትፎርም አድሚን የሚላከው Spreadsheet ለእያንዳንዱ ሆስፒታል ሪፖርት <strong>ለግል ክሊኒክ የተላኩትን</strong> (Diagnosis ብቻ፣ Diagnostic Tool ብቻ፣ Intervention ብቻ እና አጠቃላይ የግል ክሊኒክ ድምር) እንዲሁም <strong>ለግል መድኃኒት ቤት የተላኩትን</strong> (የመድኃኒት ዝርዝር እና አጠቃላይ ድምር) ለይቶ ያካትታል።
-    </div>
+    <!-- ZONE ADMIN VIEW -->
+    <div id="zoneAdminView" class="hidden">
+      <div class="alert alert-info" style="margin-top:12px;">
+        <strong>የዞን አድሚን ኃላፊነት፡</strong> የዞንዎን የሆስፒታል ሪፖርቶች ይመልከቱ፣ የዞንዎን ሆስፒታል ተጠቃሚዎች ያስተዳድሩ፣ እና ሪፖርቶች ገብተው ሲያልቁ በSpreadsheet መልክ ወደ <strong>ፕላትፎርም አድሚን</strong> ይላኩ።
+      </div>
 
-    <!-- KPIs -->
-    <div class="kpi-grid" style="margin-top:16px;">
-      <div class="kpi-card"><div class="num" id="kpiReports">0</div><div class="lbl">ጠቅላላ የገቡ ሪፖርቶች</div></div>
-      <div class="kpi-card"><div class="num" id="kpiOpd">0</div><div class="lbl">ጠቅላላ OPD ታካሚዎች</div></div>
-      <div class="kpi-card"><div class="num" id="kpiRefPharm">0</div><div class="lbl">አጠቃላይ ወደ ግል ፋርማሲ</div></div>
-      <div class="kpi-card"><div class="num" id="kpiRefClinic">0</div><div class="lbl">አጠቃላይ ወደ ግል ክሊኒክ</div></div>
-    </div>
+      <div class="kpi-grid" style="margin-top:16px;">
+        <div class="kpi-card"><div class="num" id="zoneKpiReports">0</div><div class="lbl">የዞኑ የገቡ ሪፖርቶች</div></div>
+        <div class="kpi-card"><div class="num" id="zoneKpiOpd">0</div><div class="lbl">ጠቅላላ OPD ታካሚዎች</div></div>
+        <div class="kpi-card"><div class="num" id="zoneKpiRefPharm">0</div><div class="lbl">አጠቃላይ ወደ ግል ፋርማሲ</div></div>
+        <div class="kpi-card"><div class="num" id="zoneKpiRefClinic">0</div><div class="lbl">አጠቃላይ ወደ ግል ክሊኒክ</div></div>
+      </div>
 
-    <!-- Filter -->
-    <div class="grid-2 no-print" style="margin-bottom: 12px;">
-      <div>
-        <label>በዞን ወይም በሆስፒታል ስም አጣራ</label>
-        <input type="text" id="adminSearchFilter" placeholder="የሆስፒታል ወይም የዞን ስም ይጻፉ..." oninput="renderReportsTable()" />
+      <div class="grid-2 no-print" style="margin-bottom: 12px;">
+        <div>
+          <label>በሆስፒታል ስም አጣራ</label>
+          <input type="text" id="zoneSearchFilter" placeholder="የሆስፒታል ስም ይጻፉ..." oninput="renderZoneReportsTable()" />
+        </div>
+      </div>
+
+      <h3>የዞኑ ሆስፒታሎች ሪፖርት Spreadsheet</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ቀን</th>
+              <th>ወረዳ</th>
+              <th>ሆስፒታል</th>
+              <th>OPD</th>
+              <th>ግል ክሊኒክ: Diagnosis</th>
+              <th>ግል ክሊኒክ: Diag Tool</th>
+              <th>ግል ክሊኒክ: Intervention</th>
+              <th>ግል ክሊኒክ: አጠቃላይ</th>
+              <th>ግል ፋርማሲ: አጠቃላይ</th>
+              <th>እርምጃ / Spreadsheet</th>
+            </tr>
+          </thead>
+          <tbody id="zoneReportsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="no-print" style="margin-top: 28px;">
+        <h3>የዞኑ ሆስፒታሎች Username እና Password ማስተዳደሪያ</h3>
+        <div class="grid-4">
+          <div>
+            <label>ዞን (Zone)</label>
+            <input type="text" id="zoneHospitalZone" disabled />
+          </div>
+          <div>
+            <label>የሆስፒታል ስም</label>
+            <input type="text" id="zoneHospitalFacility" placeholder="ለምሳሌ፡ ሳንጃ የመጀመሪያ ደረጃ ሆስፒታል" />
+          </div>
+          <div>
+            <label>Username</label>
+            <input type="text" id="zoneHospitalUsername" placeholder="Username" />
+          </div>
+          <div>
+            <label>Password</label>
+            <input type="text" id="zoneHospitalPassword" placeholder="Password" />
+          </div>
+        </div>
+        <div style="margin-top: 10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="generateZoneHospitalPass()">ራስ-ሰር Password ፍጠር</button>
+          <button class="btn btn-primary" onclick="createZoneHospitalUser()">+ የሆስፒታል ተጠቃሚ ጨምር</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Username</th><th>Password</th><th>ዞን</th><th>ሆስፒታል</th><th>ሁኔታ</th><th>እርምጃ</th></tr>
+          </thead>
+          <tbody id="zoneUsersBody"></tbody>
+        </table>
       </div>
     </div>
 
-    <h3>ሀ. የሆስፒታሎች ሪፖርት Spreadsheet</h3>
-    <div style="overflow-x:auto;">
-      <table>
-        <thead>
-          <tr>
-            <th>ቀን</th>
-            <th>ዞን / ወረዳ</th>
-            <th>ሆስፒታል</th>
-            <th>OPD</th>
-            <th>ግል ክሊኒክ: Diagnosis</th>
-            <th>ግል ክሊኒክ: Diag Tool</th>
-            <th>ግል ክሊኒክ: Intervention</th>
-            <th>ግል ክሊኒክ: አጠቃላይ</th>
-            <th>ግል ፋርማሲ: አጠቃላይ</th>
-            <th>እርምጃ / Spreadsheet</th>
-          </tr>
-        </thead>
-        <tbody id="adminReportsBody"></tbody>
-      </table>
-    </div>
+    <!-- PLATFORM OWNER VIEW (ZONES & ZONAL SPREADSHEETS ONLY) -->
+    <div id="ownerAdminView" class="hidden">
+      <div class="alert alert-info" style="margin-top:12px;">
+        <strong>የፕላትፎርም አድሚን (Owner) ኃላፊነት፡</strong> ዞኖችን እና የዞን አድሚኖችን ያስተዳድራሉ። የሆስፒታል ሪፖርቶች <strong>ዞን አድሚኑ በSpreadsheet ሲልክላቸው ብቻ</strong> ከዚህ በታች ይገባሉ።
+      </div>
 
-    <!-- OWNER-ONLY RECEIVED ZONAL SPREADSHEET PACKAGES -->
-    <div class="hidden" id="zonalPackagesBlock" style="margin-top: 28px;">
-      <h3>ከዞን አድሚኖች ወደ ፕላትፎርም አድሚን የተላኩ Spreadsheet ሪፖርቶች</h3>
+      <div class="kpi-grid" style="margin-top:16px;">
+        <div class="kpi-card"><div class="num" id="ownerKpiPackages">0</div><div class="lbl">የተላኩ የዞን Spreadsheet ሪፖርቶች</div></div>
+        <div class="kpi-card"><div class="num" id="ownerKpiReports">0</div><div class="lbl">የተካተቱ የሆስፒታል ሪፖርቶች</div></div>
+        <div class="kpi-card"><div class="num" id="ownerKpiOpd">0</div><div class="lbl">ጠቅላላ OPD ታካሚዎች</div></div>
+        <div class="kpi-card"><div class="num" id="ownerKpiRefTotal">0</div><div class="lbl">ጠቅላላ ግል ክሊኒክ + ፋርማሲ</div></div>
+      </div>
+
+      <div class="grid-2 no-print" style="margin-bottom: 12px;">
+        <div>
+          <label>በዞን ስም አጣራ</label>
+          <input type="text" id="ownerZoneFilter" placeholder="የዞን ስም ይጻፉ..." oninput="renderZonalPackagesTable()" />
+        </div>
+      </div>
+
+      <h3>1. ከዞን አድሚኖች የተላኩ Spreadsheet ሪፖርቶች (የገቡ ሪፖርቶች)</h3>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
               <th>የተላከበት ቀን</th>
               <th>ዞን</th>
-              <th>የላከው አድሚን</th>
+              <th>የላከው ዞን አድሚን</th>
               <th>የሪፖርቶች ብዛት</th>
               <th>ጠቅላላ OPD</th>
               <th>ግል ክሊኒክ ድምር</th>
               <th>ግል ፋርማሲ ድምር</th>
-              <th>እርምጃ</th>
+              <th>እርምጃ / Spreadsheet</th>
             </tr>
           </thead>
           <tbody id="zonalPackagesBody"></tbody>
         </table>
       </div>
-    </div>
 
-    <!-- User Management -->
-    <div class="no-print" id="userMgmtBlock" style="margin-top: 28px;">
-      <h3>ለ. ለተጠቃሚዎች Username እና Password መፍጠር / ማገድ</h3>
-      <div class="grid-4">
-        <div>
-          <label>Role</label>
-          <select id="newUserRole">
-            <option value="HOSPITAL">Hospital Reporter</option>
-            <option value="ZONE_ADMIN">Zone Admin (ዞን ጤና መምሪያ)</option>
-          </select>
+      <div class="no-print" style="margin-top: 28px;">
+        <h3>2. ዞኖችን ማስተዳደር እና ለዞን አድሚኖች Username / Password መስጠት</h3>
+        <div class="grid-4">
+          <div>
+            <label>ዞን (Zone)</label>
+            <input type="text" id="newZoneName" placeholder="ለምሳሌ፡ Central Gondar" />
+          </div>
+          <div>
+            <label>የዞን ጤና መምሪያ / ጽ/ቤት</label>
+            <input type="text" id="newZoneDept" placeholder="ለምሳሌ፡ ማዕከላዊ ጎንደር ዞን ጤና መምሪያ" />
+          </div>
+          <div>
+            <label>Zone Admin Username</label>
+            <input type="text" id="newZoneAdminUser" placeholder="Username" />
+          </div>
+          <div>
+            <label>Zone Admin Password</label>
+            <input type="text" id="newZoneAdminPass" placeholder="Password" />
+          </div>
         </div>
-        <div>
-          <label>ዞን (Zone)</label>
-          <input type="text" id="newUserZone" placeholder="ለምሳሌ፡ Central Gondar" />
+        <div class="grid-2" style="margin-top: 10px;">
+          <div>
+            <label>የዞን ኢሜይል (አማራጭ)</label>
+            <input type="email" id="newZoneEmail" placeholder="zonehealth@example.com" />
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:8px;">
+            <button class="btn btn-outline" onclick="generateZoneAdminPass()">ራስ-ሰር Password ፍጠር</button>
+            <button class="btn btn-primary" onclick="createZoneAndAdmin()">+ ዞን እና Zone Admin አስቀምጥ</button>
+          </div>
         </div>
-        <div>
-          <label>የሆስፒታል / መምሪያ ስም</label>
-          <input type="text" id="newUserFacility" placeholder="ለምሳሌ፡ ሳንጃ የመጀመሪያ ደረጃ ሆስፒታል" />
-        </div>
-        <div>
-          <label>Username</label>
-          <input type="text" id="newUsername" placeholder="Username" />
-        </div>
-      </div>
-      <div class="grid-2" style="margin-top: 10px;">
-        <div>
-          <label>Password</label>
-          <input type="text" id="newPassword" placeholder="Password" />
-        </div>
-        <div style="display:flex; align-items:flex-end; gap:8px;">
-          <button class="btn btn-outline" onclick="generateRandomPass()">ራስ-ሰር Password ፍጠር</button>
-          <button class="btn btn-primary" onclick="createUser()">+ ተጠቃሚ ጨምር</button>
-        </div>
-      </div>
-      <table>
-        <thead>
-          <tr><th>Username</th><th>Password</th><th>Role</th><th>ዞን</th><th>ሆስፒታል/መምሪያ</th><th>ሁኔታ</th><th>እርምጃ</th></tr>
-        </thead>
-        <tbody id="adminUsersBody"></tbody>
-      </table>
-    </div>
-
-    <!-- Zone Email Mapping (Owner Only) -->
-    <div class="no-print" id="zoneEmailBlock" style="margin-top: 28px;">
-      <h3>ሐ. የዞን ጤና መምሪያ ኢሜይል ማስተሳሰሪያ (Zone-to-Email Map)</h3>
-      <div class="grid-4">
-        <div><input type="text" id="mapZoneName" placeholder="ዞን (ለምሳሌ፡ Central Gondar)" /></div>
-        <div><input type="text" id="mapDeptName" placeholder="የመምሪያ ስም" /></div>
-        <div><input type="email" id="mapZoneEmail" placeholder="zonehealth@example.com" /></div>
-        <div><button class="btn btn-accent" onclick="saveZoneEmail()">+ ዞን / ኢሜይል አስቀምጥ</button></div>
-      </div>
-      <table>
-        <thead><tr><th>ዞን</th><th>መምሪያ</th><th>ኢሜይል</th></tr></thead>
-        <tbody id="adminZonesBody"></tbody>
-      </table>
-    </div>
-
-    <!-- OWNER-ONLY SECURITY & SYSTEM SETTINGS -->
-    <div class="no-print hidden" id="ownerSettingsBlock" style="margin-top: 28px; border-top: 2px solid var(--primary-light); padding-top: 18px;">
-      <h3>መ. የOwner Password እና የስርዓት ማዘመኛ (Owner & System Settings — ለባለቤት ብቻ)</h3>
-      <div class="alert alert-ok">
-        ይህ ክፍል ለ<strong>Owner</strong> ብቻ የሚታይ ነው። የመድረኩን የApps Script Endpoint፣ የGoogle Sheet ሊንክ እና የOwner Password እዚህ ማዘመን ይችላሉ።
+        <table>
+          <thead>
+            <tr><th>ዞን</th><th>መምሪያ</th><th>Zone Admin Username</th><th>Password</th><th>ሁኔታ</th><th>እርምጃ</th></tr>
+          </thead>
+          <tbody id="ownerZonesAdminsBody"></tbody>
+        </table>
       </div>
 
-      <div class="grid-2">
-        <div class="cat-box">
-          <strong>1. የOwner Password መቀየር</strong>
-          <div style="margin-top:10px;">
-            <label>የአሁኑ Owner Password</label>
-            <input type="password" id="currentOwnerPass" placeholder="የአሁኑን Password ያስገቡ" />
-          </div>
-          <div style="margin-top:10px;">
-            <label>አዲስ Owner Password</label>
-            <input type="password" id="newOwnerPass" placeholder="አዲስ Password ያስገቡ" />
-          </div>
-          <div style="margin-top:10px;">
-            <label>አዲስ Password ያረጋግጡ (Confirm)</label>
-            <input type="password" id="confirmOwnerPass" placeholder="ድጋሚ ያስገቡ" />
-          </div>
-          <div style="margin-top:12px;">
-            <button class="btn btn-primary" onclick="updateOwnerPassword()">Owner Password ቀይር</button>
-          </div>
+      <!-- OWNER-ONLY SECURITY & SYSTEM SETTINGS -->
+      <div class="no-print" id="ownerSettingsBlock" style="margin-top: 28px; border-top: 2px solid var(--primary-light); padding-top: 18px;">
+        <h3>3. የOwner Password እና የስርዓት ማዘመኛ (Owner & System Settings)</h3>
+        <div class="alert alert-ok">
+          የመድረኩን የApps Script Endpoint፣ የGoogle Sheet ሊንክ እና የOwner Password እዚህ ማዘመን ይችላሉ።
         </div>
 
-        <div class="cat-box">
-          <strong>2. የBackend Web App URL እና የGoogle Sheet ሊንክ ማዘመኛ</strong>
-          <div style="margin-top:10px;">
-            <label>Google Apps Script Web App URL</label>
-            <input type="url" id="ownerGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        <div class="grid-2">
+          <div class="cat-box">
+            <strong>የOwner Password መቀየር</strong>
+            <div style="margin-top:10px;">
+              <label>የአሁኑ Owner Password</label>
+              <input type="password" id="currentOwnerPass" placeholder="የአሁኑን Password ያስገቡ" />
+            </div>
+            <div style="margin-top:10px;">
+              <label>አዲስ Owner Password</label>
+              <input type="password" id="newOwnerPass" placeholder="አዲስ Password ያስገቡ" />
+            </div>
+            <div style="margin-top:10px;">
+              <label>አዲስ Password ያረጋግጡ (Confirm)</label>
+              <input type="password" id="confirmOwnerPass" placeholder="ድጋሚ ያስገቡ" />
+            </div>
+            <div style="margin-top:12px;">
+              <button class="btn btn-primary" onclick="updateOwnerPassword()">Owner Password ቀይር</button>
+            </div>
           </div>
-          <div style="margin-top:10px;">
-            <label>የGoogle Sheet ሊንክ (ለOwner ብቻ የሚቀመጥ)</label>
-            <input type="url" id="ownerSheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." />
-          </div>
-          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-accent" onclick="saveOwnerSystemSettings()">ማዘመኛ አስቀምጥ</button>
-            <a id="openSheetLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline hidden">Google Sheet ክፈት</a>
+
+          <div class="cat-box">
+            <strong>የBackend Web App URL እና የGoogle Sheet ሊንክ ማዘመኛ</strong>
+            <div style="margin-top:10px;">
+              <label>Google Apps Script Web App URL</label>
+              <input type="url" id="ownerGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <div style="margin-top:10px;">
+              <label>የGoogle Sheet ሊንክ (ለOwner ብቻ የሚቀመጥ)</label>
+              <input type="url" id="ownerSheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." />
+            </div>
+            <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-accent" onclick="saveOwnerSystemSettings()">ማዘመኛ አስቀምጥ</button>
+              <a id="openSheetLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline hidden">Google Sheet ክፈት</a>
+            </div>
           </div>
         </div>
       </div>
@@ -752,28 +784,30 @@
 
       if (currentUser.role === 'OWNER' || currentUser.role === 'ZONE_ADMIN') {
         document.getElementById('navAdmin').disabled = false;
+        const zoneView = document.getElementById('zoneAdminView');
+        const ownerView = document.getElementById('ownerAdminView');
         const sendZoneBtn = document.getElementById('sendZoneToOwnerBtn');
+        const downloadCsvBtn = document.getElementById('downloadCsvBtn');
+
         if (currentUser.role === 'OWNER') {
-          document.getElementById('ownerSettingsBlock').classList.remove('hidden');
-          document.getElementById('zoneEmailBlock').classList.remove('hidden');
-          document.getElementById('zonalPackagesBlock').classList.remove('hidden');
+          document.getElementById('adminTitle').textContent = 'የፕላትፎርም አድሚን (Owner) Dashboard';
+          ownerView.classList.remove('hidden');
+          zoneView.classList.add('hidden');
+          sendZoneBtn.classList.add('hidden');
+          downloadCsvBtn.classList.add('hidden');
           document.getElementById('ownerGasUrlInput').value = getGasUrl();
           document.getElementById('ownerSheetUrlInput').value = getSheetUrl();
-          sendZoneBtn.classList.add('hidden');
           refreshSheetLinkButton();
         } else {
-          document.getElementById('ownerSettingsBlock').classList.add('hidden');
-          document.getElementById('zoneEmailBlock').classList.add('hidden');
-          document.getElementById('zonalPackagesBlock').classList.add('hidden');
-          document.getElementById('newUserRole').innerHTML = '<option value="HOSPITAL">Hospital Reporter</option>';
-          document.getElementById('newUserZone').value = currentUser.zone;
-          document.getElementById('newUserZone').disabled = true;
+          document.getElementById('adminTitle').textContent = `የዞን አድሚን Dashboard — ${currentUser.zone}`;
+          zoneView.classList.remove('hidden');
+          ownerView.classList.add('hidden');
           sendZoneBtn.classList.remove('hidden');
+          downloadCsvBtn.classList.remove('hidden');
+          document.getElementById('zoneHospitalZone').value = currentUser.zone;
         }
         openAdmin();
       } else {
-        document.getElementById('ownerSettingsBlock').classList.add('hidden');
-        document.getElementById('zonalPackagesBlock').classList.add('hidden');
         document.getElementById('navPage1').disabled = false;
         document.getElementById('navPage2').disabled = false;
         document.getElementById('navPage3').disabled = false;
@@ -1307,34 +1341,40 @@
           zones: res.zones || [],
           zonalPackages: res.zonalPackages || []
         };
-        renderAdminKPIs();
-        renderReportsTable();
-        renderZonalPackagesTable();
-        renderUsersTable();
-        renderZonesTable();
+        if (currentUser.role === 'ZONE_ADMIN') {
+          renderZoneKPIs();
+          renderZoneReportsTable();
+          renderZoneUsersTable();
+        } else if (currentUser.role === 'OWNER') {
+          renderOwnerKPIs();
+          renderZonalPackagesTable();
+          renderOwnerZonesAndAdminsTable();
+        }
       }
     } catch (e) {}
   }
 
-  function renderAdminKPIs() {
+  // --- ZONE ADMIN FUNCTIONS ---
+  function renderZoneKPIs() {
     const r = adminDataCache.reports || [];
-    document.getElementById('kpiReports').textContent = r.length;
-    document.getElementById('kpiOpd').textContent = r.reduce((a, b) => a + Number(b.opdTotal || 0), 0);
-    document.getElementById('kpiRefPharm').textContent = r.reduce((a, b) => a + Number(b.refPharmacyTotal || 0), 0);
-    document.getElementById('kpiRefClinic').textContent = r.reduce((a, b) => a + getClinicBreakdown(b).total, 0);
+    document.getElementById('zoneKpiReports').textContent = r.length;
+    document.getElementById('zoneKpiOpd').textContent = r.reduce((a, b) => a + Number(b.opdTotal || 0), 0);
+    document.getElementById('zoneKpiRefPharm').textContent = r.reduce((a, b) => a + Number(b.refPharmacyTotal || 0), 0);
+    document.getElementById('zoneKpiRefClinic').textContent = r.reduce((a, b) => a + getClinicBreakdown(b).total, 0);
   }
 
-  function renderReportsTable() {
-    const q = document.getElementById('adminSearchFilter').value.toLowerCase();
+  function renderZoneReportsTable() {
+    const q = (document.getElementById('zoneSearchFilter').value || '').toLowerCase();
     const filtered = (adminDataCache.reports || []).filter(r =>
-      String(r.hospitalName).toLowerCase().includes(q) || String(r.zone).toLowerCase().includes(q)
+      String(r.hospitalName).toLowerCase().includes(q) || String(r.woreda).toLowerCase().includes(q)
     );
-    document.getElementById('adminReportsBody').innerHTML = filtered.map((r, idx) => {
+    document.getElementById('zoneReportsBody').innerHTML = filtered.map((r) => {
+      const actualIdx = adminDataCache.reports.indexOf(r);
       const b = getClinicBreakdown(r);
       return `
         <tr>
           <td>${new Date(r.submittedAt).toLocaleDateString()}</td>
-          <td>${r.zone} / ${r.woreda}</td>
+          <td>${r.woreda}</td>
           <td><strong>${r.hospitalName}</strong></td>
           <td><strong>${r.opdTotal}</strong></td>
           <td>${b.diagSum}</td>
@@ -1344,13 +1384,56 @@
           <td><strong>${r.refPharmacyTotal || 0}</strong></td>
           <td>
             <div class="action-btns">
-              <button class="btn btn-primary btn-sm" onclick="showReportDetail(${idx})">Detail</button>
-              <button class="btn btn-accent btn-sm" onclick="exportSingleReportCSV(${idx})">CSV</button>
+              <button class="btn btn-primary btn-sm" onclick="showReportDetail(${actualIdx})">Detail</button>
+              <button class="btn btn-accent btn-sm" onclick="exportSingleReportCSV(${actualIdx})">CSV</button>
             </div>
           </td>
         </tr>
       `;
     }).join('');
+  }
+
+  function generateZoneHospitalPass() {
+    document.getElementById('zoneHospitalPassword').value = 'Hosp@' + Math.floor(1000 + Math.random() * 9000);
+  }
+
+  async function createZoneHospitalUser() {
+    if (!currentUser || currentUser.role !== 'ZONE_ADMIN') return;
+    const payload = {
+      action: 'manage_user',
+      subAction: 'add',
+      role: 'HOSPITAL',
+      zone: currentUser.zone,
+      facility: document.getElementById('zoneHospitalFacility').value.trim(),
+      username: document.getElementById('zoneHospitalUsername').value.trim(),
+      password: document.getElementById('zoneHospitalPassword').value.trim()
+    };
+    if (!payload.facility || !payload.username || !payload.password) {
+      alert('እባክዎ የሆስፒታሉን ስም፣ Username እና Password ይሙሉ።');
+      return;
+    }
+    const res = await apiCall(payload);
+    alert(res.message);
+    if (res.success) {
+      document.getElementById('zoneHospitalFacility').value = '';
+      document.getElementById('zoneHospitalUsername').value = '';
+      document.getElementById('zoneHospitalPassword').value = '';
+      loadAdminDashboard();
+    }
+  }
+
+  function renderZoneUsersTable() {
+    const hospUsers = (adminDataCache.users || []).filter(u => u.role === 'HOSPITAL');
+    document.getElementById('zoneUsersBody').innerHTML = hospUsers.map(u => `
+      <tr>
+        <td>${u.username}</td>
+        <td>${u.password}</td>
+        <td>${u.zone}</td>
+        <td><strong>${u.facility}</strong></td>
+        <td><span class="badge ${u.status==='Active'?'badge-ok':'badge-warn'}">${u.status}</span></td>
+        <td><button class="btn btn-outline btn-sm" onclick="toggleUserStatus('${u.username}')">አግድ / ክፈት</button></td>
+      </tr>
+    `).join('');
   }
 
   function buildSpreadsheetRowsFromReports(reports) {
@@ -1434,31 +1517,49 @@
     }
   }
 
-  function renderZonalPackagesTable() {
+  // --- PLATFORM OWNER FUNCTIONS ---
+  function renderOwnerKPIs() {
     const pkgs = adminDataCache.zonalPackages || [];
+    const totalReports = pkgs.reduce((a, b) => a + Number(b.reportCount || 0), 0);
+    const totalOpd = pkgs.reduce((a, b) => a + Number(b.totalOpd || 0), 0);
+    const totalRef = pkgs.reduce((a, b) => a + Number(b.totalClinic || 0) + Number(b.totalPharmacy || 0), 0);
+
+    document.getElementById('ownerKpiPackages').textContent = pkgs.length;
+    document.getElementById('ownerKpiReports').textContent = totalReports;
+    document.getElementById('ownerKpiOpd').textContent = totalOpd;
+    document.getElementById('ownerKpiRefTotal').textContent = totalRef;
+  }
+
+  function renderZonalPackagesTable() {
+    const q = (document.getElementById('ownerZoneFilter').value || '').toLowerCase();
+    const pkgs = (adminDataCache.zonalPackages || []).filter(p =>
+      String(p.zone || '').toLowerCase().includes(q) || String(p.sentBy || '').toLowerCase().includes(q)
+    );
     const tbody = document.getElementById('zonalPackagesBody');
-    if (!tbody) return;
     if (!pkgs.length) {
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted);">እስካሁን ከዞን አድሚኖች የተላከ Spreadsheet ሪፖርት የለም።</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted);">እስካሁን ከዞን አድሚኖች የተላከ Spreadsheet ሪፖርት የለም (ዞን አድሚኑ ሲልክ እዚህ ይገባል)።</td></tr>';
       return;
     }
-    tbody.innerHTML = pkgs.map((p, idx) => `
-      <tr>
-        <td>${new Date(p.sentAt || Date.now()).toLocaleDateString()}</td>
-        <td><strong>${p.zone}</strong></td>
-        <td>${p.sentBy || '-'}</td>
-        <td><strong>${p.reportCount || 0}</strong></td>
-        <td><strong>${p.totalOpd || 0}</strong></td>
-        <td><strong>${p.totalClinic || 0}</strong></td>
-        <td><strong>${p.totalPharmacy || 0}</strong></td>
-        <td>
-          <div class="action-btns">
-            <button class="btn btn-primary btn-sm" onclick="viewZonalPackageDetail(${idx})">Detail</button>
-            <button class="btn btn-accent btn-sm" onclick="downloadZonalPackageCSV(${idx})">CSV አውርድ</button>
-          </div>
-        </td>
-      </tr>
-    `).join('');
+    tbody.innerHTML = pkgs.map((p) => {
+      const actualIdx = adminDataCache.zonalPackages.indexOf(p);
+      return `
+        <tr>
+          <td>${new Date(p.sentAt || Date.now()).toLocaleDateString()}</td>
+          <td><strong>${p.zone}</strong></td>
+          <td>${p.sentBy || '-'}</td>
+          <td><strong>${p.reportCount || 0}</strong></td>
+          <td><strong>${p.totalOpd || 0}</strong></td>
+          <td><strong>${p.totalClinic || 0}</strong></td>
+          <td><strong>${p.totalPharmacy || 0}</strong></td>
+          <td>
+            <div class="action-btns">
+              <button class="btn btn-primary btn-sm" onclick="viewZonalPackageDetail(${actualIdx})">Detail</button>
+              <button class="btn btn-accent btn-sm" onclick="downloadZonalPackageCSV(${actualIdx})">CSV አውርድ</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
   }
 
   function viewZonalPackageDetail(idx) {
@@ -1470,7 +1571,7 @@
       : '<tr><td colspan="5">ዝርዝር ረድፎች አልተገኙም</td></tr>';
 
     document.getElementById('modalContent').innerHTML = `
-      <p><strong>ዞን:</strong> ${p.zone} | <strong>የላከው:</strong> ${p.sentBy || '-'} | <strong>ቀን:</strong> ${new Date(p.sentAt || Date.now()).toLocaleString()}</p>
+      <p><strong>ዞን:</strong> ${p.zone} | <strong>የላከው ዞን አድሚን:</strong> ${p.sentBy || '-'} | <strong>ቀን:</strong> ${new Date(p.sentAt || Date.now()).toLocaleString()}</p>
       <p><strong>ጠቅላላ ሪፖርቶች:</strong> ${p.reportCount || 0} | <strong>OPD:</strong> ${p.totalOpd || 0} | <strong>ግል ክሊኒክ:</strong> ${p.totalClinic || 0} | <strong>ግል ፋርማሲ:</strong> ${p.totalPharmacy || 0}</p>
       <table>
         <thead><tr><th>ሆስፒታል</th><th>ዞን</th><th>OPD</th><th>ግል ክሊኒክ</th><th>ግል ፋርማሲ</th></tr></thead>
@@ -1498,6 +1599,93 @@
     downloadCSVFile(`${safeZone}_Spreadsheet_From_ZoneAdmin.csv`, headers, rows);
   }
 
+  function generateZoneAdminPass() {
+    document.getElementById('newZoneAdminPass').value = 'Zone@' + Math.floor(1000 + Math.random() * 9000);
+  }
+
+  async function createZoneAndAdmin() {
+    if (!currentUser || currentUser.role !== 'OWNER') return;
+    const zone = document.getElementById('newZoneName').value.trim();
+    const dept = document.getElementById('newZoneDept').value.trim() || (zone + ' ጤና መምሪያ');
+    const username = document.getElementById('newZoneAdminUser').value.trim();
+    const password = document.getElementById('newZoneAdminPass').value.trim();
+    const email = document.getElementById('newZoneEmail').value.trim();
+
+    if (!zone || !username || !password) {
+      alert('እባክዎ ዞን፣ Zone Admin Username እና Password ይሙሉ።');
+      return;
+    }
+
+    try {
+      const userRes = await apiCall({
+        action: 'manage_user',
+        subAction: 'add',
+        role: 'ZONE_ADMIN',
+        zone,
+        facility: dept,
+        username,
+        password
+      });
+      if (!userRes.success) {
+        alert(userRes.message || 'Zone Admin መፍጠር አልተቻለም።');
+        return;
+      }
+
+      if (email) {
+        await apiCall({
+          action: 'save_zone_email',
+          zone,
+          dept,
+          email
+        });
+      }
+
+      alert('ዞን እና የZone Admin መለያ በተሳካ ሁኔታ ተፈጥሯል።');
+      document.getElementById('newZoneName').value = '';
+      document.getElementById('newZoneDept').value = '';
+      document.getElementById('newZoneAdminUser').value = '';
+      document.getElementById('newZoneAdminPass').value = '';
+      document.getElementById('newZoneEmail').value = '';
+      loadAdminDashboard();
+    } catch (e) {
+      alert('ስህተት ተፈጥሯል፤ እንደገና ይሞክሩ።');
+    }
+  }
+
+  function renderOwnerZonesAndAdminsTable() {
+    const zoneAdmins = (adminDataCache.users || []).filter(u => u.role === 'ZONE_ADMIN');
+    const zones = adminDataCache.zones || [];
+
+    const rows = zoneAdmins.map(u => {
+      const zObj = zones.find(z => String(z.zone || '').toLowerCase() === String(u.zone || '').toLowerCase());
+      return {
+        zone: u.zone,
+        dept: (zObj && zObj.dept) || u.facility || '-',
+        username: u.username,
+        password: u.password,
+        status: u.status
+      };
+    });
+
+    const tbody = document.getElementById('ownerZonesAdminsBody');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">እስካሁን የተመዘገበ ዞን ወይም Zone Admin የለም።</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td><strong>${r.zone}</strong></td>
+        <td>${r.dept}</td>
+        <td>${r.username}</td>
+        <td>${r.password}</td>
+        <td><span class="badge ${r.status==='Active'?'badge-ok':'badge-warn'}">${r.status}</span></td>
+        <td><button class="btn btn-outline btn-sm" onclick="toggleUserStatus('${r.username}')">አግድ / ክፈት</button></td>
+      </tr>
+    `).join('');
+  }
+
+  // --- SHARED MODAL & CSV HELPERS ---
   function showReportDetail(idx) {
     const r = adminDataCache.reports[idx];
     const b = getClinicBreakdown(r);
@@ -1543,7 +1731,8 @@
   function exportReportsCSV() {
     const headers = getSpreadsheetHeaders();
     const rows = buildSpreadsheetRowsFromReports(adminDataCache.reports || []);
-    downloadCSVFile(`Zonal_Platform_Spreadsheet_Report_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
+    const safeZone = String((currentUser && currentUser.zone) || 'Zone').replace(/[^a-zA-Z0-9\u1200-\u137F_-]/g, '_');
+    downloadCSVFile(`${safeZone}_Spreadsheet_Report_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
   }
 
   function exportSingleReportCSV(idx) {
@@ -1572,64 +1761,9 @@
     downloadCSVFile(`${safeName}_Spreadsheet_Report.csv`, headers, rows);
   }
 
-  function generateRandomPass() {
-    document.getElementById('newPassword').value = 'Hosp@' + Math.floor(1000 + Math.random() * 9000);
-  }
-
-  async function createUser() {
-    const payload = {
-      action: 'manage_user',
-      subAction: 'add',
-      role: document.getElementById('newUserRole').value,
-      zone: document.getElementById('newUserZone').value.trim(),
-      facility: document.getElementById('newUserFacility').value.trim(),
-      username: document.getElementById('newUsername').value.trim(),
-      password: document.getElementById('newPassword').value.trim()
-    };
-    if (!payload.username || !payload.password || !payload.zone) {
-      alert('እባክዎ ሁሉንም መረጃዎች ይሙሉ።');
-      return;
-    }
-    const res = await apiCall(payload);
-    alert(res.message);
-    if (res.success) loadAdminDashboard();
-  }
-
   async function toggleUserStatus(username) {
     const res = await apiCall({ action: 'manage_user', subAction: 'toggle', username });
     if (res.success) loadAdminDashboard();
-  }
-
-  function renderUsersTable() {
-    document.getElementById('adminUsersBody').innerHTML = (adminDataCache.users || []).map(u => `
-      <tr>
-        <td>${u.username}</td>
-        <td>${u.password}</td>
-        <td>${u.role}</td>
-        <td>${u.zone}</td>
-        <td>${u.facility}</td>
-        <td><span class="badge ${u.status==='Active'?'badge-ok':'badge-warn'}">${u.status}</span></td>
-        <td><button class="btn btn-outline btn-sm" onclick="toggleUserStatus('${u.username}')">አግድ / ክፈት</button></td>
-      </tr>
-    `).join('');
-  }
-
-  async function saveZoneEmail() {
-    const payload = {
-      action: 'save_zone_email',
-      zone: document.getElementById('mapZoneName').value.trim(),
-      dept: document.getElementById('mapDeptName').value.trim(),
-      email: document.getElementById('mapZoneEmail').value.trim()
-    };
-    const res = await apiCall(payload);
-    alert(res.message);
-    if (res.success) loadAdminDashboard();
-  }
-
-  function renderZonesTable() {
-    document.getElementById('adminZonesBody').innerHTML = (adminDataCache.zones || []).map(z => `
-      <tr><td>${z.zone}</td><td>${z.dept}</td><td>${z.email}</td></tr>
-    `).join('');
   }
 </script>
 </body>
