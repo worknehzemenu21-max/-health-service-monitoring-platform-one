@@ -30,7 +30,7 @@
       background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 20px;
       font-size: 0.85rem; display: flex; align-items: center; gap: 10px;
     }
-    .container { max-width: 1050px; margin: 20px auto; padding: 0 16px 50px; }
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 16px 50px; }
     .nav-tabs {
       display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
       background: #fff; padding: 10px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
@@ -64,7 +64,7 @@
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
     .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.82rem; }
-    .btn-sm { padding: 6px 11px; font-size: 0.84rem; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
     .summary-box {
       background: var(--primary-light); border-left: 4px solid var(--primary);
       padding: 12px 16px; border-radius: 8px; margin: 14px 0;
@@ -73,10 +73,6 @@
     .summary-box span.val { font-size: 1.3rem; color: var(--primary); }
     .list-row {
       display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; align-items: center;
-      padding: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px;
-    }
-    .list-row-4 {
-      display: grid; grid-template-columns: 1.4fr 1.6fr 0.8fr auto; gap: 10px; align-items: center;
       padding: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px;
     }
     .suggestions {
@@ -100,8 +96,8 @@
     }
     .kpi-card .num { font-size: 1.6rem; font-weight: 800; color: var(--primary); }
     .kpi-card .lbl { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 10px; }
-    th, td { border: 1px solid #e2e8f0; padding: 9px 10px; text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 10px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 9px; text-align: left; }
     th { background: #f1f5f9; font-weight: 700; }
     .badge { padding: 3px 8px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
     .badge-ok { background: #dcfce7; color: #166534; }
@@ -116,9 +112,10 @@
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999;
     }
     .modal-box {
-      background: #fff; max-width: 720px; width: 100%; max-height: 88vh; overflow-y: auto;
+      background: #fff; max-width: 760px; width: 100%; max-height: 88vh; overflow-y: auto;
       border-radius: 12px; padding: 22px;
     }
+    .action-btns { display: flex; gap: 5px; flex-wrap: wrap; }
     @media print {
       .no-print, .nav-tabs, header button { display: none !important; }
       body { background: #fff; }
@@ -131,7 +128,7 @@
 <header>
   <div>
     <h1>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.2)</h1>
-    <p>ከመጀመሪያ ደረጃ ሆስፒታል እስከ ሪፈራል ሆስፒታል — ዞን ጤና መምሪያ እና ፕላትፎርም አድሚን</p>
+    <p>ከመጀመሪያ ደረጃ ሆስፒታል እስከ ሪፈራል ሆስፒታል — የዞን እና የፕላትፎርም አድሚን Spreadsheet ሪፖርት</p>
   </div>
   <div class="user-badge">
     <span id="userStatusText">ተጠቃሚ፡ አልገቡም</span>
@@ -196,7 +193,7 @@
       </div>
       <div>
         <label>1.3 ዞን (Zone) *</label>
-        <input type="text" id="bioZone" placeholder="ለምሳሌ፡ ሰሜን ጎንደር" />
+        <input type="text" id="bioZone" placeholder="ለምሳሌ፡ Central Gondar" />
       </div>
       <div>
         <label>1.4 ወረዳ (Woreda) *</label>
@@ -338,18 +335,18 @@
     </div>
     <div id="scarcityMedList" style="margin-top: 10px;"></div>
     <div class="summary-box">
-      <span>ወደ ግል መድኃኒት ቤት የተላኩ ታካሚዎች ድምር (Total)</span>
+      <span>ወደ ግል መድኃኒት ቤት የተላኩ ታካሚዎች አጠቃላይ ድምር (Total Pharmacy)</span>
       <span class="val" id="refPharmacyTotalVal">0</span>
     </div>
 
     <h3>3.3 ታካሚው ወደ ግል ክሊኒክ የተላከው ለምን ምክንያት ነው?</h3>
-    <p style="font-size:0.88rem; color:var(--muted);">ለ<strong>Diagnosis</strong>፣ ለ<strong>Diagnostic Tool</strong> ወይም ለ<strong>Intervention</strong> ሲነኩ የመፈለጊያ ዝርዝር ይከፈታል፤ ስትመርጡ ከፊት ለፊቱ ባዶ የቁጥር ሳጥን ይመጣል፣ በራሱም Auto-Sum ይደምራል።</p>
+    <p style="font-size:0.88rem; color:var(--muted);">ለ<strong>Diagnosis</strong>፣ ለ<strong>Diagnostic Tool</strong> ወይም ለ<strong>Intervention</strong> በተናጠል ይመዘገባሉ፤ እያንዳንዳቸው የራሳቸው ድምር አላቸው፣ በመጨረሻም ሦስቱ ተደምረው የግል ክሊኒክ አጠቃላይ ድምር ይሰጣሉ።</p>
 
     <!-- A. FOR DIAGNOSIS -->
     <div class="cat-box">
       <div class="cat-header">
-        <span>ለ Diagnosis (ምርመራ / ልየታ) የተላኩ ታካሚዎች</span>
-        <span class="cat-sum">Auto-Sum: <span id="sumDiagnosisVal">0</span></span>
+        <span>1. ለ Diagnosis (ምርመራ / ልየታ) ብቻ የተላኩ ታካሚዎች</span>
+        <span class="cat-sum">Diagnosis ድምር: <span id="sumDiagnosisVal">0</span></span>
       </div>
       <div class="grid-2">
         <div>
@@ -366,8 +363,8 @@
     <!-- B. FOR DIAGNOSTIC TOOL -->
     <div class="cat-box">
       <div class="cat-header">
-        <span>ለ Diagnostic Tool (ምርመራ መሣሪያ — EEG ጨምሮ) የተላኩ ታካሚዎች</span>
-        <span class="cat-sum">Auto-Sum: <span id="sumDiagToolVal">0</span></span>
+        <span>2. ለ Diagnostic Tool (ምርመራ መሣሪያ — EEG ጨምሮ) ብቻ የተላኩ ታካሚዎች</span>
+        <span class="cat-sum">Diagnostic Tool ድምር: <span id="sumDiagToolVal">0</span></span>
       </div>
       <div class="grid-2">
         <div>
@@ -384,8 +381,8 @@
     <!-- C. FOR INTERVENTION -->
     <div class="cat-box">
       <div class="cat-header">
-        <span>ለ Intervention (ሕክምና / ቀዶ ጥገና / ጣልቃ ገብነት) የተላኩ ታካሚዎች</span>
-        <span class="cat-sum">Auto-Sum: <span id="sumInterventionVal">0</span></span>
+        <span>3. ለ Intervention (ሕክምና / ቀዶ ጥገና / ጣልቃ ገብነት) ብቻ የተላኩ ታካሚዎች</span>
+        <span class="cat-sum">Intervention ድምር: <span id="sumInterventionVal">0</span></span>
       </div>
       <div class="grid-2">
         <div>
@@ -400,7 +397,7 @@
     </div>
 
     <div class="summary-box">
-      <span>ወደ ግል ክሊኒክ የተላኩ ታካሚዎች ጠቅላላ ብዛት (Auto-Sum)</span>
+      <span>አጠቃላይ ወደ ግል ክሊኒክ የተላኩ ታካሚዎች (Diagnosis + Diagnostic Tool + Intervention)</span>
       <span class="val" id="refClinicTotalVal">0</span>
     </div>
 
@@ -416,29 +413,31 @@
     <div id="reviewContent"></div>
     <div class="footer-actions no-print">
       <button class="btn btn-outline" onclick="switchTab('page3')">← Back / Edit</button>
-      <button class="btn btn-accent" id="finalSubmitBtn" onclick="submitFinalReport()">Submit ወደ ዞናል አድሚን (Zone Admin) ላክ</button>
+      <button class="btn btn-accent" id="finalSubmitBtn" onclick="submitFinalReport()">Submit ወደ Google Sheet እና ዞን ጤና መምሪያ ላክ</button>
     </div>
   </section>
 
   <!-- ADMIN & REPORTS DASHBOARD -->
   <section id="adminSection" class="card hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-      <h2 id="adminTitleHeading" style="border:none; margin:0;">አስተዳደር እና የሆስፒታሎች ሪፖርት (Admin Dashboard)</h2>
-      <div class="no-print" style="display:flex; gap:8px;">
+      <h2 style="border:none; margin:0;">አስተዳደር እና የሆስፒታሎች Spreadsheet ሪፖርት (Admin Dashboard)</h2>
+      <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-outline btn-sm" onclick="loadAdminDashboard()">አድስ (Refresh)</button>
-        <button class="btn btn-accent btn-sm" onclick="exportReportsCSV()">Excel / CSV አውርድ</button>
+        <button class="btn btn-accent btn-sm" onclick="exportReportsCSV()">ሙሉ Spreadsheet (CSV) አውርድ</button>
         <button class="btn btn-primary btn-sm" onclick="window.print()">Print / PDF</button>
       </div>
     </div>
 
-    <div id="adminRoleBanner" class="alert alert-info" style="margin-top:12px;"></div>
+    <div class="alert alert-info" style="margin-top:12px;">
+      <strong>የSpreadsheet ሪፖርት ቅርጽ፡</strong> የሚወርደው ወይም የሚላከው Spreadsheet ለእያንዳንዱ ሆስፒታል ሪፖርት <strong>ለግል ክሊኒክ የተላኩትን</strong> (Diagnosis ብቻ፣ Diagnostic Tool ብቻ፣ Intervention ብቻ እና አጠቃላይ የግል ክሊኒክ ድምር) እንዲሁም <strong>ለግል መድኃኒት ቤት የተላኩትን</strong> (የመድኃኒት ዝርዝር እና አጠቃላይ ድምር) ለይቶ ያካትታል።
+    </div>
 
     <!-- KPIs -->
     <div class="kpi-grid" style="margin-top:16px;">
       <div class="kpi-card"><div class="num" id="kpiReports">0</div><div class="lbl">ጠቅላላ የገቡ ሪፖርቶች</div></div>
       <div class="kpi-card"><div class="num" id="kpiOpd">0</div><div class="lbl">ጠቅላላ OPD ታካሚዎች</div></div>
-      <div class="kpi-card"><div class="num" id="kpiRefPharm">0</div><div class="lbl">ወደ ግል ፋርማሲ የተላኩ</div></div>
-      <div class="kpi-card"><div class="num" id="kpiRefClinic">0</div><div class="lbl">ወደ ግል ክሊኒክ የተላኩ</div></div>
+      <div class="kpi-card"><div class="num" id="kpiRefPharm">0</div><div class="lbl">አጠቃላይ ወደ ግል ፋርማሲ</div></div>
+      <div class="kpi-card"><div class="num" id="kpiRefClinic">0</div><div class="lbl">አጠቃላይ ወደ ግል ክሊኒክ</div></div>
     </div>
 
     <!-- Filter -->
@@ -449,21 +448,21 @@
       </div>
     </div>
 
-    <h3 id="reportsTableHeading">ሀ. የሆስፒታሎች ሪፖርት Spreadsheet</h3>
+    <h3>ሀ. የሆስፒታሎች ሪፖርት Spreadsheet (ለዞናል አድሚን እና ለፕላትፎርም አድሚን / Owner)</h3>
     <div style="overflow-x:auto;">
       <table>
         <thead>
           <tr>
-            <th>ቀን (Submitted)</th>
+            <th>ቀን</th>
             <th>ዞን / ወረዳ</th>
             <th>ሆስፒታል</th>
-            <th>የሪፖርት ጊዜ</th>
-            <th>OPD ድምር</th>
-            <th>መድኃኒት ብዛት</th>
-            <th>ወደ ግል ፋርማሲ</th>
-            <th>ወደ ግል ክሊኒክ</th>
-            <th>ሁኔታ (Status)</th>
-            <th>እርምጃ / ዝርዝር</th>
+            <th>OPD</th>
+            <th>ግል ክሊኒክ: Diagnosis</th>
+            <th>ግል ክሊኒክ: Diag Tool</th>
+            <th>ግል ክሊኒክ: Intervention</th>
+            <th>ግል ክሊኒክ: አጠቃላይ</th>
+            <th>ግል ፋርማሲ: አጠቃላይ</th>
+            <th>እርምጃ / Spreadsheet</th>
           </tr>
         </thead>
         <tbody id="adminReportsBody"></tbody>
@@ -472,21 +471,22 @@
 
     <!-- User Management -->
     <div class="no-print" id="userMgmtBlock" style="margin-top: 28px;">
-      <h3 id="userMgmtHeading">ለ. ለተጠቃሚዎች Username እና Password መፍጠር / ማገድ</h3>
+      <h3>ለ. ለተጠቃሚዎች Username እና Password መፍጠር / ማገድ</h3>
       <div class="grid-4">
         <div>
           <label>Role</label>
           <select id="newUserRole">
-            <option value="ZONE_ADMIN">Zone Admin (ዞናል አድሚን)</option>
+            <option value="HOSPITAL">Hospital Reporter</option>
+            <option value="ZONE_ADMIN">Zone Admin (ዞን ጤና መምሪያ)</option>
           </select>
         </div>
         <div>
           <label>ዞን (Zone)</label>
-          <input type="text" id="newUserZone" placeholder="ለምሳሌ፡ ሰሜን ጎንደር" />
+          <input type="text" id="newUserZone" placeholder="ለምሳሌ፡ Central Gondar" />
         </div>
         <div>
-          <label id="newFacilityLabel">የዞን ጤና መምሪያ / ሆስፒታል ስም</label>
-          <input type="text" id="newUserFacility" placeholder="ስም ያስገቡ" />
+          <label>የሆስፒታል / መምሪያ ስም</label>
+          <input type="text" id="newUserFacility" placeholder="ለምሳሌ፡ ሳንጃ የመጀመሪያ ደረጃ ሆስፒታል" />
         </div>
         <div>
           <label>Username</label>
@@ -515,7 +515,7 @@
     <div class="no-print" id="zoneEmailBlock" style="margin-top: 28px;">
       <h3>ሐ. የዞን ጤና መምሪያ ኢሜይል ማስተሳሰሪያ (Zone-to-Email Map)</h3>
       <div class="grid-4">
-        <div><input type="text" id="mapZoneName" placeholder="ዞን (ለምሳሌ፡ ሰሜን ጎንደር)" /></div>
+        <div><input type="text" id="mapZoneName" placeholder="ዞን (ለምሳሌ፡ Central Gondar)" /></div>
         <div><input type="text" id="mapDeptName" placeholder="የመምሪያ ስም" /></div>
         <div><input type="email" id="mapZoneEmail" placeholder="zonehealth@example.com" /></div>
         <div><button class="btn btn-accent" onclick="saveZoneEmail()">+ ዞን / ኢሜይል አስቀምጥ</button></div>
@@ -666,39 +666,22 @@
       document.getElementById('userStatusText').textContent = `ተጠቃሚ፡ ${currentUser.username} (${currentUser.facility})`;
       document.getElementById('logoutBtn').classList.remove('hidden');
 
-      if (currentUser.role === 'OWNER') {
+      if (currentUser.role === 'OWNER' || currentUser.role === 'ZONE_ADMIN') {
         document.getElementById('navAdmin').disabled = false;
-        document.getElementById('adminTitleHeading').textContent = 'ፕላትፎርም አድሚን ዳሽቦርድ (Platform Admin)';
-        document.getElementById('adminRoleBanner').innerHTML = '<strong>ፕላትፎርም አድሚን (OWNER)፡</strong> እርስዎ ለ<strong>ዞናል አድሚኖች (Zone Admins)</strong> ብቻ Username እና Password መፍጠር ይችላሉ፤ እንዲሁም ዞናል አድሚኖች <strong>Forward</strong> ያደረጓቸውን ሪፖርቶች እዚህ ያያሉ።';
-        document.getElementById('reportsTableHeading').textContent = 'ሀ. ከዞናል አድሚኖች የተላኩ (Forwarded) ሪፖርቶች';
-        document.getElementById('userMgmtHeading').textContent = 'ለ. ለዞናል አድሚኖች (Zone Admins) Username እና Password መፍጠር / ማገድ';
-        document.getElementById('newUserRole').innerHTML = '<option value="ZONE_ADMIN">Zone Admin (ዞናል አድሚን)</option>';
-        document.getElementById('newUserZone').value = '';
-        document.getElementById('newUserZone').disabled = false;
-        document.getElementById('newFacilityLabel').textContent = 'የዞን ጤና መምሪያ ስም';
-        document.getElementById('zoneEmailBlock').classList.remove('hidden');
-        openAdmin();
-      } else if (currentUser.role === 'ZONE_ADMIN') {
-        document.getElementById('navAdmin').disabled = false;
-        document.getElementById('adminTitleHeading').textContent = `ዞናል አድሚን ዳሽቦርድ — ${currentUser.zone} ዞን`;
-        document.getElementById('adminRoleBanner').innerHTML = `<strong>ዞናል አድሚን (${currentUser.zone})፡</strong> በእርስዎ ዞን ላሉ <strong>ሆስፒታሎች</strong> ብቻ Username እና Password ይፍጠሩ፤ ከሆስፒታሎች የገቡ ሪፖርቶችን ገምግመው ወደ <strong>Platform Admin</strong> ይላኩ (Forward)።`;
-        document.getElementById('reportsTableHeading').textContent = `ሀ. ከ${currentUser.zone} ዞን ሆስፒታሎች የገቡ ሪፖርቶች`;
-        document.getElementById('userMgmtHeading').textContent = `ለ. በ${currentUser.zone} ዞን ላሉ ሆስፒታሎች Username እና Password መፍጠር / ማገድ`;
-        document.getElementById('newUserRole').innerHTML = '<option value="HOSPITAL">Hospital Reporter (ሆስፒታል)</option>';
-        document.getElementById('newUserZone').value = currentUser.zone;
-        document.getElementById('newUserZone').disabled = true;
-        document.getElementById('newFacilityLabel').textContent = 'የሆስፒታሉ ስም';
-        document.getElementById('zoneEmailBlock').classList.add('hidden');
+        if (currentUser.role === 'ZONE_ADMIN') {
+          document.getElementById('zoneEmailBlock').classList.add('hidden');
+          document.getElementById('newUserRole').innerHTML = '<option value="HOSPITAL">Hospital Reporter</option>';
+          document.getElementById('newUserZone').value = currentUser.zone;
+          document.getElementById('newUserZone').disabled = true;
+        }
         openAdmin();
       } else {
-        // HOSPITAL
         document.getElementById('navPage1').disabled = false;
         document.getElementById('navPage2').disabled = false;
         document.getElementById('navPage3').disabled = false;
         document.getElementById('navReview').disabled = false;
 
         document.getElementById('bioZone').value = currentUser.zone || '';
-        document.getElementById('bioZone').disabled = true;
         document.getElementById('bioHospital').value = currentUser.facility || '';
         await loadSavedBiographic(currentUser.facility);
         switchTab('page1');
@@ -727,7 +710,7 @@
       const res = await apiCall({ action: 'get_biographic', hospital: hospitalName });
       if (res.success && res.data) {
         const d = res.data;
-        document.getElementById('bioZone').value = d.zone || currentUser.zone || '';
+        document.getElementById('bioZone').value = d.zone || '';
         document.getElementById('bioWoreda').value = d.woreda || '';
         document.getElementById('bioHospital').value = d.hospitalName || hospitalName;
         document.getElementById('bioLevel').value = d.hospitalLevel || 'Primary Hospital';
@@ -744,9 +727,8 @@
 
   function setBioLock(locked, dateStr) {
     bioLocked = locked;
-    const fields = ['bioCountry', 'bioRegion', 'bioWoreda', 'bioHospital', 'bioLevel', 'bioPopulation', 'bioPrivateNotes', 'profSearchInput', 'privProfSearchInput'];
+    const fields = ['bioCountry', 'bioRegion', 'bioZone', 'bioWoreda', 'bioHospital', 'bioLevel', 'bioPopulation', 'bioPrivateNotes', 'profSearchInput', 'privProfSearchInput'];
     fields.forEach(id => document.getElementById(id).disabled = locked);
-    document.getElementById('bioZone').disabled = true;
     const banner = document.getElementById('bioStatusBanner');
     if (locked) {
       banner.classList.remove('hidden');
@@ -1011,6 +993,22 @@
     saveDraft();
   }
 
+  function getClinicBreakdown(report) {
+    let diagSum = 0;
+    let toolSum = 0;
+    let intSum = 0;
+    const list = Array.isArray(report.refClinicList) ? report.refClinicList : [];
+    list.forEach(item => {
+      const c = Number(item.count || 0);
+      const r = String(item.reason || '').toLowerCase();
+      if (r.includes('diagnostic tool') || r.includes('tool')) toolSum += c;
+      else if (r.includes('intervention')) intSum += c;
+      else diagSum += c;
+    });
+    const total = Number(report.refClinicTotal || (diagSum + toolSum + intSum));
+    return { diagSum, toolSum, intSum, total };
+  }
+
   function buildCombinedClinicRefs() {
     const combined = [];
     catDiagnosisItems.forEach(item => {
@@ -1078,8 +1076,8 @@
         <tr><th>የሪፖርት ጊዜ</th><td>${document.getElementById('periodStart').value} እስከ ${document.getElementById('periodEnd').value}</td></tr>
         <tr><th>OPD ታካሚዎች (Medical / Surgical / Pedi / Mat)</th><td>${document.getElementById('opdMedical').value} / ${document.getElementById('opdSurgical').value} / ${document.getElementById('opdPediatrics').value} / ${document.getElementById('opdMaternal').value} (<strong>ድምር: ${document.getElementById('opdTotalVal').textContent}</strong>)</td></tr>
         <tr><th>በሆስፒታሉ የነበሩ መድኃኒቶች ድምር</th><td><strong>${document.getElementById('availMedTotalVal').textContent}</strong></td></tr>
-        <tr><th>ወደ ግል ፋርማሲ የተላኩ ታካሚዎች</th><td><strong>${document.getElementById('refPharmacyTotalVal').textContent}</strong></td></tr>
-        <tr><th>ወደ ግል ክሊኒክ የተላኩ (Diagnosis / Tool / Intervention)</th><td>Diagnosis: <strong>${document.getElementById('sumDiagnosisVal').textContent}</strong> | Tool: <strong>${document.getElementById('sumDiagToolVal').textContent}</strong> | Intervention: <strong>${document.getElementById('sumInterventionVal').textContent}</strong> — <strong>ጠቅላላ ድምር: ${document.getElementById('refClinicTotalVal').textContent}</strong></td></tr>
+        <tr><th>ወደ ግል ፋርማሲ የተላኩ ታካሚዎች ድምር</th><td><strong>${document.getElementById('refPharmacyTotalVal').textContent}</strong></td></tr>
+        <tr><th>ወደ ግል ክሊኒክ የተላኩ (Diagnosis / Tool / Intervention)</th><td>Diagnosis: <strong>${document.getElementById('sumDiagnosisVal').textContent}</strong> | Diagnostic Tool: <strong>${document.getElementById('sumDiagToolVal').textContent}</strong> | Intervention: <strong>${document.getElementById('sumInterventionVal').textContent}</strong> — <strong>አጠቃላይ ድምር: ${document.getElementById('refClinicTotalVal').textContent}</strong></td></tr>
       </table>
     `;
     document.getElementById('reviewContent').innerHTML = html;
@@ -1110,6 +1108,9 @@
         medicinesList: availMeds,
         refPharmacyTotal: document.getElementById('refPharmacyTotalVal').textContent,
         refPharmacyList: scarcityMeds,
+        refClinicDiagnosisTotal: document.getElementById('sumDiagnosisVal').textContent,
+        refClinicDiagToolTotal: document.getElementById('sumDiagToolVal').textContent,
+        refClinicInterventionTotal: document.getElementById('sumInterventionVal').textContent,
         refClinicTotal: document.getElementById('refClinicTotalVal').textContent,
         refClinicList: buildCombinedClinicRefs()
       }
@@ -1128,7 +1129,7 @@
       alert('ሪፖርቱ አልተላከም፤ ኢንተርኔትዎን ያረጋግጡ (መረጃዎ በDraft ተቀምጧል)።');
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Submit ወደ ዞናል አድሚን (Zone Admin) ላክ';
+      btn.textContent = 'Submit ወደ Google Sheet እና ዞን ጤና መምሪያ ላክ';
     }
   }
 
@@ -1160,7 +1161,7 @@
     document.getElementById('kpiReports').textContent = r.length;
     document.getElementById('kpiOpd').textContent = r.reduce((a, b) => a + Number(b.opdTotal || 0), 0);
     document.getElementById('kpiRefPharm').textContent = r.reduce((a, b) => a + Number(b.refPharmacyTotal || 0), 0);
-    document.getElementById('kpiRefClinic').textContent = r.reduce((a, b) => a + Number(b.refClinicTotal || 0), 0);
+    document.getElementById('kpiRefClinic').textContent = r.reduce((a, b) => a + getClinicBreakdown(b).total, 0);
   }
 
   function renderReportsTable() {
@@ -1169,62 +1170,41 @@
       String(r.hospitalName).toLowerCase().includes(q) || String(r.zone).toLowerCase().includes(q)
     );
     document.getElementById('adminReportsBody').innerHTML = filtered.map((r, idx) => {
-      const isForwarded = r.status === 'Forwarded_To_Owner';
-      const statusBadge = isForwarded
-        ? `<span class="badge badge-ok">ለPlatform Admin ተልኳል</span>`
-        : `<span class="badge badge-warn">ዞናል አድሚን ጋር (Pending)</span>`;
-
-      const forwardBtn = (currentUser.role === 'ZONE_ADMIN' && !isForwarded)
-        ? `<button class="btn btn-accent btn-sm" onclick="forwardReport('${r.reportId}')">ወደ Platform Admin ላክ</button>`
-        : '';
-
+      const b = getClinicBreakdown(r);
       return `
         <tr>
           <td>${new Date(r.submittedAt).toLocaleDateString()}</td>
           <td>${r.zone} / ${r.woreda}</td>
           <td><strong>${r.hospitalName}</strong></td>
-          <td>${String(r.periodStart).slice(0,10)} → ${String(r.periodEnd).slice(0,10)}</td>
           <td><strong>${r.opdTotal}</strong></td>
-          <td>${r.medicinesTotal}</td>
-          <td>${r.refPharmacyTotal}</td>
-          <td>${r.refClinicTotal}</td>
-          <td>${statusBadge}</td>
-          <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="showReportDetail(${idx})">Detail</button>
-            ${forwardBtn}
+          <td>${b.diagSum}</td>
+          <td>${b.toolSum}</td>
+          <td>${b.intSum}</td>
+          <td><strong>${b.total}</strong></td>
+          <td><strong>${r.refPharmacyTotal || 0}</strong></td>
+          <td>
+            <div class="action-btns">
+              <button class="btn btn-primary btn-sm" onclick="showReportDetail(${idx})">Detail</button>
+              <button class="btn btn-accent btn-sm" onclick="exportSingleReportCSV(${idx})">CSV</button>
+            </div>
           </td>
         </tr>
       `;
     }).join('');
   }
 
-  async function forwardReport(reportId) {
-    if (!confirm('ይህን ሪፖርት ገምግመው ወደ ፕላትፎርም አድሚን (Platform Admin) ለመላክ እርግጠኛ ነዎት?')) return;
-    try {
-      const res = await apiCall({
-        action: 'forward_report',
-        reportId: reportId,
-        forwardedBy: currentUser.username,
-        zone: currentUser.zone
-      });
-      alert(res.message);
-      if (res.success) loadAdminDashboard();
-    } catch (e) {
-      alert('ሪፖርቱን መላክ አልተቻለም።');
-    }
-  }
-
   function showReportDetail(idx) {
     const r = adminDataCache.reports[idx];
+    const b = getClinicBreakdown(r);
     const pharmHtml = (r.refPharmacyList || []).map(p => `<li>${p.name}: <strong>${p.patients} ታካሚ</strong></li>`).join('') || '<li>የለም</li>';
-    const clinicHtml = (r.refClinicList || []).map(c => `<li>${c.diagnosis} (${c.reason}): <strong>${c.count} ታካሚ</strong></li>`).join('') || '<li>የለም</li>';
+    const clinicHtml = (r.refClinicList || []).map(c => `<li>${c.diagnosis} (<strong>${c.reason}</strong>): <strong>${c.count} ታካሚ</strong></li>`).join('') || '<li>የለም</li>';
 
     document.getElementById('modalContent').innerHTML = `
-      <p><strong>Report ID:</strong> ${r.reportId} | <strong>ሆስፒታል:</strong> ${r.hospitalName} (${r.hospitalLevel})</p>
-      <p><strong>ሁኔታ:</strong> ${r.status === 'Forwarded_To_Owner' ? 'ለPlatform Admin ተልኳል (' + (r.forwardedBy || '') + ')' : 'ዞናል አድሚን ጋር ያለ'}</p>
-      <p><strong>OPD ዝርዝር:</strong> Medical (${r.opdMedical}), Surgical (${r.opdSurgical}), Pediatrics (${r.opdPediatrics}), Maternal (${r.opdMaternal})</p>
-      <h4>ወደ ግል ፋርማሲ የተላኩ መድኃኒቶች ዝርዝር</h4><ul>${pharmHtml}</ul>
-      <h4>ወደ ግል ክሊኒክ የተላኩ ምክንያቶች ዝርዝር</h4><ul>${clinicHtml}</ul>
+      <p><strong>Report ID:</strong> ${r.reportId} | <strong>ሆስፒታል:</strong> ${r.hospitalName} (${r.hospitalLevel}) | <strong>ዞን:</strong> ${r.zone}</p>
+      <p><strong>OPD ዝርዝር:</strong> Medical (${r.opdMedical}), Surgical (${r.opdSurgical}), Pediatrics (${r.opdPediatrics}), Maternal (${r.opdMaternal}) — <strong>ድምር: ${r.opdTotal}</strong></p>
+      <p><strong>ወደ ግል ክሊኒክ ድምሮች:</strong> Diagnosis ብቻ: <strong>${b.diagSum}</strong> | Diagnostic Tool ብቻ: <strong>${b.toolSum}</strong> | Intervention ብቻ: <strong>${b.intSum}</strong> | <strong>አጠቃላይ ክሊኒክ: ${b.total}</strong></p>
+      <h4>ወደ ግል ክሊኒክ የተላኩ ዝርዝር</h4><ul>${clinicHtml}</ul>
+      <h4>ወደ ግል ፋርማሲ የተላኩ መድኃኒቶች ዝርዝር (ድምር: <strong>${r.refPharmacyTotal || 0}</strong>)</h4><ul>${pharmHtml}</ul>
     `;
     document.getElementById('detailModal').classList.remove('hidden');
   }
@@ -1233,31 +1213,87 @@
     document.getElementById('detailModal').classList.add('hidden');
   }
 
-  function exportReportsCSV() {
-    const headers = ['ReportID', 'SubmittedAt', 'Zone', 'Woreda', 'Hospital', 'PeriodStart', 'PeriodEnd', 'OPD_Total', 'Medicines_Total', 'Ref_Pharmacy', 'Ref_Clinic', 'Status'];
-    const rows = adminDataCache.reports.map(r => [
-      r.reportId, r.submittedAt, r.zone, r.woreda, r.hospitalName, r.periodStart, r.periodEnd,
-      r.opdTotal, r.medicinesTotal, r.refPharmacyTotal, r.refClinicTotal, r.status
-    ]);
-    const csv = [headers.join(','), ...rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n');
+  function formatPharmacyDetails(r) {
+    const list = Array.isArray(r.refPharmacyList) ? r.refPharmacyList : [];
+    return list.map(p => `${p.name} (${p.patients || 0})`).join('; ');
+  }
+
+  function formatClinicDetails(r, filterReason) {
+    const list = Array.isArray(r.refClinicList) ? r.refClinicList : [];
+    return list
+      .filter(c => String(c.reason || '').toLowerCase().includes(filterReason.toLowerCase()))
+      .map(c => `${c.diagnosis} (${c.count || 0})`)
+      .join('; ');
+  }
+
+  function downloadCSVFile(filename, headers, rows) {
+    const csv = '\uFEFF' + [
+      headers.join(','),
+      ...rows.map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+    ].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `Health_Service_Reports_${new Date().toISOString().slice(0,10)}.csv`;
+    link.download = filename;
     link.click();
   }
 
+  function exportReportsCSV() {
+    const headers = [
+      'ReportID', 'SubmittedAt', 'Zone', 'Woreda', 'Hospital', 'PeriodStart', 'PeriodEnd',
+      'OPD_Total', 'Medicines_Total',
+      'PrivateClinic_Diagnosis_Only', 'PrivateClinic_DiagTool_Only', 'PrivateClinic_Intervention_Only',
+      'PrivateClinic_Total', 'PrivateClinic_Details',
+      'PrivatePharmacy_Total', 'PrivatePharmacy_Details'
+    ];
+    const rows = adminDataCache.reports.map(r => {
+      const b = getClinicBreakdown(r);
+      return [
+        r.reportId, r.submittedAt, r.zone, r.woreda, r.hospitalName,
+        String(r.periodStart || '').slice(0, 10), String(r.periodEnd || '').slice(0, 10),
+        r.opdTotal || 0, r.medicinesTotal || 0,
+        b.diagSum, b.toolSum, b.intSum, b.total,
+        (r.refClinicList || []).map(c => `${c.diagnosis} [${c.reason}]: ${c.count || 0}`).join(' | '),
+        r.refPharmacyTotal || 0, formatPharmacyDetails(r)
+      ];
+    });
+    downloadCSVFile(`Zonal_Platform_Spreadsheet_Report_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
+  }
+
+  function exportSingleReportCSV(idx) {
+    const r = adminDataCache.reports[idx];
+    const b = getClinicBreakdown(r);
+    const headers = [
+      'ReportID', 'Zone', 'Woreda', 'Hospital', 'PeriodStart', 'PeriodEnd',
+      'OPD_Total',
+      'PrivateClinic_Diagnosis_Only', 'PrivateClinic_Diagnosis_Items',
+      'PrivateClinic_DiagTool_Only', 'PrivateClinic_DiagTool_Items',
+      'PrivateClinic_Intervention_Only', 'PrivateClinic_Intervention_Items',
+      'PrivateClinic_Grand_Total',
+      'PrivatePharmacy_Grand_Total', 'PrivatePharmacy_Items'
+    ];
+    const rows = [[
+      r.reportId, r.zone, r.woreda, r.hospitalName,
+      String(r.periodStart || '').slice(0, 10), String(r.periodEnd || '').slice(0, 10),
+      r.opdTotal || 0,
+      b.diagSum, formatClinicDetails(r, 'Diagnosis'),
+      b.toolSum, formatClinicDetails(r, 'Diagnostic Tool'),
+      b.intSum, formatClinicDetails(r, 'Intervention'),
+      b.total,
+      r.refPharmacyTotal || 0, formatPharmacyDetails(r)
+    ]];
+    const safeName = String(r.hospitalName || 'Hospital').replace(/[^a-zA-Z0-9\u1200-\u137F_-]/g, '_');
+    downloadCSVFile(`${safeName}_Spreadsheet_Report.csv`, headers, rows);
+  }
+
   function generateRandomPass() {
-    const prefix = currentUser && currentUser.role === 'OWNER' ? 'Zone@' : 'Hosp@';
-    document.getElementById('newPassword').value = prefix + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('newPassword').value = 'Hosp@' + Math.floor(1000 + Math.random() * 9000);
   }
 
   async function createUser() {
     const payload = {
       action: 'manage_user',
       subAction: 'add',
-      actorRole: currentUser.role,
-      actorZone: currentUser.zone,
       role: document.getElementById('newUserRole').value,
       zone: document.getElementById('newUserZone').value.trim(),
       facility: document.getElementById('newUserFacility').value.trim(),
@@ -1274,13 +1310,7 @@
   }
 
   async function toggleUserStatus(username) {
-    const res = await apiCall({
-      action: 'manage_user',
-      subAction: 'toggle',
-      actorRole: currentUser.role,
-      actorZone: currentUser.zone,
-      username
-    });
+    const res = await apiCall({ action: 'manage_user', subAction: 'toggle', username });
     if (res.success) loadAdminDashboard();
   }
 
