@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Workneh Zemenu Addis" />
+  <meta name="copyright" content="© 2026 Workneh Zemenu Addis. All rights reserved." />
   <meta name="theme-color" content="#0f4c81" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -48,7 +50,7 @@
       padding: 10px 16px; border-radius: 10px; margin-bottom: 16px;
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
-    .container { max-width: 1120px; margin: 20px auto; padding: 0 16px 50px; }
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 16px 30px; }
     .nav-tabs {
       display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
       background: #fff; padding: 10px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
@@ -135,6 +137,12 @@
       border-radius: 12px; padding: 22px;
     }
     .action-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+    .app-copyright-footer {
+      max-width: 1120px; margin: 0 auto 24px; padding: 14px 16px;
+      text-align: center; font-size: 0.84rem; color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    .app-copyright-footer p { margin: 3px 0; }
     @media print {
       .no-print, .nav-tabs, header button, .install-banner { display: none !important; }
       body { background: #fff; }
@@ -662,6 +670,12 @@
   </section>
 </div>
 
+<!-- COPYRIGHT FOOTER -->
+<footer id="copyrightFooter" class="app-copyright-footer">
+  <p><strong>&copy; 2026 Workneh Zemenu Addis. መብቱ በህግ የተጠበቀ ነው (All rights reserved).</strong></p>
+  <p>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (Health Service Monitoring Platform) — ያለ ባለቤቱ ፈቃድ መገልበጥ፣ መቀየር ወይም ማሰራጨት የተከለከለ ነው።</p>
+</footer>
+
 <!-- Detail Modal -->
 <div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
   <div class="modal-box">
@@ -674,6 +688,13 @@
 </div>
 
 <script>
+  /*
+   * Project: Health Service Monitoring Platform (-health-service-monitoring-platform-one)
+   * Author: Workneh Zemenu Addis
+   * Copyright (c) 2026 Workneh Zemenu Addis. All rights reserved.
+   * Unauthorized copying, modification, or redistribution is strictly prohibited.
+   */
+
   const EMBEDDED_GAS_URL = "";
   const EMBEDDED_SHEET_URL = "";
   const DIRECT_APK_URL = "./tena-mereja.apk";
