@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f4c81" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ጤና መረጃ" />
-  <link rel="manifest" href="manifest.json" />
-  <link id="dynamicFavicon" rel="icon" type="image/png" href="icon.png" />
-  <link id="dynamicAppleIcon" rel="apple-touch-icon" href="icon.png" />
-  <title>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (PWA v2.5)</title>
+  <link id="dynamicManifestLink" rel="manifest" href="./manifest.json" />
+  <link id="dynamicFavicon" rel="icon" type="image/png" href="./icon.png" />
+  <link id="dynamicAppleIcon" rel="apple-touch-icon" href="./icon.png" />
+  <title>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (PWA v2.6)</title>
   <style>
     :root {
       --primary: #0f4c81;
@@ -764,33 +765,78 @@
     initPWABrandingAndInstall();
   };
 
+  function safeNum(v) {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  }
+
   function createFallbackBadgeDataUrl() {
     const c = document.createElement('canvas');
-    c.width = 256;
-    c.height = 256;
+    c.width = 512;
+    c.height = 512;
     const ctx = c.getContext('2d');
-    const grad = ctx.createLinearGradient(0, 0, 256, 256);
+    const grad = ctx.createLinearGradient(0, 0, 512, 512);
     grad.addColorStop(0, '#0f4c81');
     grad.addColorStop(1, '#0d9488');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillRect(0, 0, 512, 512);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.beginPath();
+    ctx.arc(256, 200, 130, 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(108, 42, 40, 110);
-    ctx.fillRect(73, 77, 110, 40);
+    ctx.fillRect(232, 110, 48, 180);
+    ctx.fillRect(166, 176, 180, 48);
 
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = "bold 36px 'Segoe UI', Nyala, sans-serif";
-    ctx.fillText('ጤና መረጃ', 128, 202);
+    ctx.font = "bold 66px 'Segoe UI', Nyala, sans-serif";
+    ctx.fillText('ጤና መረጃ', 256, 392);
     return c.toDataURL('image/png');
+  }
+
+  function attachRuntimeManifest(iconDataUrl) {
+    try {
+      const manifestObj = {
+        name: 'ጤና መረጃ — የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ',
+        short_name: 'ጤና መረጃ',
+        description: 'የሆስፒታል፣ የዞን እና የፕላትፎርም አድሚን የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait-primary',
+        background_color: '#f4f7fb',
+        theme_color: '#0f4c81',
+        icons: [
+          {
+            src: iconDataUrl,
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any maskable'
+          },
+          {
+            src: iconDataUrl,
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.getElementById('dynamicManifestLink');
+      if (link) link.href = blobUrl;
+    } catch (e) {}
   }
 
   function initPWABrandingAndInstall() {
     const fallbackLogo = createFallbackBadgeDataUrl();
     const cachedLogo = localStorage.getItem('hsmp_branded_icon_dataurl') || fallbackLogo;
     applyBrandedIcon(cachedLogo);
+    attachRuntimeManifest(cachedLogo);
 
     const baseImg = new Image();
     baseImg.crossOrigin = 'anonymous';
@@ -833,12 +879,15 @@
         const dataUrl = canvas.toDataURL('image/png');
         localStorage.setItem('hsmp_branded_icon_dataurl', dataUrl);
         applyBrandedIcon(dataUrl);
+        attachRuntimeManifest(dataUrl);
       } catch (e) {
         applyBrandedIcon(fallbackLogo);
+        attachRuntimeManifest(fallbackLogo);
       }
     };
     baseImg.onerror = () => {
       applyBrandedIcon(fallbackLogo);
+      attachRuntimeManifest(fallbackLogo);
     };
     baseImg.src = './icon.png';
 
@@ -1137,7 +1186,7 @@
     container.innerHTML = profItems.map((item, idx) => `
       <div class="list-row">
         <span><strong>${item.name}</strong></span>
-        <input type="number" min="0" placeholder="" value="${item.count === '' ? '' : item.count}" ${bioLocked ? 'disabled' : ''} oninput="profItems[${idx}].count = this.value === '' ? '' : Math.max(0, Number(this.value)); updateProfSum();" />
+        <input type="number" min="0" placeholder="" value="${item.count === '' ? '' : item.count}" ${bioLocked ? 'disabled' : ''} oninput="profItems[${idx}].count = this.value === '' ? '' : safeNum(this.value); updateProfSum();" />
         ${bioLocked ? '' : `<button class="btn btn-danger" onclick="profItems.splice(${idx},1); renderProfList();">X</button>`}
       </div>
     `).join('');
@@ -1145,7 +1194,7 @@
   }
 
   function updateProfSum() {
-    const sum = profItems.reduce((acc, i) => acc + Number(i.count || 0), 0);
+    const sum = profItems.reduce((acc, i) => acc + safeNum(i.count), 0);
     document.getElementById('totalProfsVal').textContent = sum;
   }
 
@@ -1171,7 +1220,7 @@
     container.innerHTML = privProfItems.map((item, idx) => `
       <div class="list-row">
         <span><strong>${item.name}</strong></span>
-        <input type="number" min="0" placeholder="" value="${item.count === '' ? '' : item.count}" ${bioLocked ? 'disabled' : ''} oninput="privProfItems[${idx}].count = this.value === '' ? '' : Math.max(0, Number(this.value)); updatePrivProfSum();" />
+        <input type="number" min="0" placeholder="" value="${item.count === '' ? '' : item.count}" ${bioLocked ? 'disabled' : ''} oninput="privProfItems[${idx}].count = this.value === '' ? '' : safeNum(this.value); updatePrivProfSum();" />
         ${bioLocked ? '' : `<button class="btn btn-danger" onclick="privProfItems.splice(${idx},1); renderPrivProfList();">X</button>`}
       </div>
     `).join('');
@@ -1179,7 +1228,7 @@
   }
 
   function updatePrivProfSum() {
-    const sum = privProfItems.reduce((acc, i) => acc + Number(i.count || 0), 0);
+    const sum = privProfItems.reduce((acc, i) => acc + safeNum(i.count), 0);
     document.getElementById('privProfsAutoSumVal').textContent = sum;
   }
 
@@ -1195,14 +1244,14 @@
     }
 
     if (!bioLocked) {
-      const privTotal = Number(document.getElementById('privProfsAutoSumVal').textContent || 0);
+      const privTotal = safeNum(document.getElementById('privProfsAutoSumVal').textContent);
       const payload = {
         action: 'save_biographic',
         data: {
           zone, woreda, hospitalName,
           hospitalLevel: document.getElementById('bioLevel').value,
-          population: Number(population),
-          totalProfessionals: Number(document.getElementById('totalProfsVal').textContent),
+          population: safeNum(population),
+          totalProfessionals: safeNum(document.getElementById('totalProfsVal').textContent),
           professionalsList: profItems,
           privateClientProfs: privTotal,
           privateClientProfsList: privProfItems,
@@ -1221,10 +1270,10 @@
 
   // --- PAGE 2: SERVICE ---
   function calcOpd() {
-    const m = Math.max(0, Number(document.getElementById('opdMedical').value || 0));
-    const s = Math.max(0, Number(document.getElementById('opdSurgical').value || 0));
-    const p = Math.max(0, Number(document.getElementById('opdPediatrics').value || 0));
-    const mat = Math.max(0, Number(document.getElementById('opdMaternal').value || 0));
+    const m = safeNum(document.getElementById('opdMedical').value);
+    const s = safeNum(document.getElementById('opdSurgical').value);
+    const p = safeNum(document.getElementById('opdPediatrics').value);
+    const mat = safeNum(document.getElementById('opdMaternal').value);
     document.getElementById('opdTotalVal').textContent = m + s + p + mat;
     saveDraft();
   }
@@ -1259,7 +1308,7 @@
       container.innerHTML = availMeds.map((item, idx) => `
         <div class="list-row">
           <input type="text" placeholder="የመድኃኒት ስም" value="${item.name}" onchange="availMeds[${idx}].name = this.value; saveDraft();" />
-          <input type="number" min="0" placeholder="" value="${item.qty === '' ? '' : item.qty}" oninput="availMeds[${idx}].qty = this.value === '' ? '' : Math.max(0, Number(this.value)); updateMedSums();" />
+          <input type="number" min="0" placeholder="" value="${item.qty === '' ? '' : item.qty}" oninput="availMeds[${idx}].qty = this.value === '' ? '' : safeNum(this.value); updateMedSums();" />
           <button class="btn btn-danger" onclick="availMeds.splice(${idx},1); renderMedList('avail'); saveDraft();">X</button>
         </div>
       `).join('');
@@ -1268,7 +1317,7 @@
       container.innerHTML = scarcityMeds.map((item, idx) => `
         <div class="list-row">
           <input type="text" placeholder="የጠፋ መድኃኒት ስም" value="${item.name}" onchange="scarcityMeds[${idx}].name = this.value; saveDraft();" />
-          <input type="number" min="0" placeholder="" value="${item.patients === '' ? '' : item.patients}" oninput="scarcityMeds[${idx}].patients = this.value === '' ? '' : Math.max(0, Number(this.value)); updateMedSums();" />
+          <input type="number" min="0" placeholder="" value="${item.patients === '' ? '' : item.patients}" oninput="scarcityMeds[${idx}].patients = this.value === '' ? '' : safeNum(this.value); updateMedSums();" />
           <button class="btn btn-danger" onclick="scarcityMeds.splice(${idx},1); renderMedList('scarcity'); saveDraft();">X</button>
         </div>
       `).join('');
@@ -1277,8 +1326,8 @@
   }
 
   function updateMedSums() {
-    const availSum = availMeds.reduce((a, b) => a + Number(b.qty || 0), 0);
-    const scarSum = scarcityMeds.reduce((a, b) => a + Number(b.patients || 0), 0);
+    const availSum = availMeds.reduce((a, b) => a + safeNum(b.qty), 0);
+    const scarSum = scarcityMeds.reduce((a, b) => a + safeNum(b.patients), 0);
     document.getElementById('availMedTotalVal').textContent = availSum;
     document.getElementById('refPharmacyTotalVal').textContent = scarSum;
     saveDraft();
@@ -1343,11 +1392,11 @@
           ? `<input type="text" placeholder="የOthers ስም ይጻፉ..." value="${item.label}" oninput="getArrayForCat('${cat}')[${idx}].label = this.value; saveDraft();" />`
           : `<span><strong>${item.label}</strong></span>`
         }
-        <input type="number" min="0" placeholder="" value="${item.count === '' ? '' : item.count}" oninput="getArrayForCat('${cat}')[${idx}].count = this.value === '' ? '' : Math.max(0, Number(this.value)); updateClinicSum();" />
+        <input type="number" min="0" placeholder="" value="${item.count === '' ? '' : item.count}" oninput="getArrayForCat('${cat}')[${idx}].count = this.value === '' ? '' : safeNum(this.value); updateClinicSum();" />
         <button class="btn btn-danger" onclick="getArrayForCat('${cat}').splice(${idx},1); renderCategoryLists(); saveDraft();">X</button>
       </div>
     `).join('');
-    const sum = arr.reduce((a, b) => a + Number(b.count || 0), 0);
+    const sum = arr.reduce((a, b) => a + safeNum(b.count), 0);
     document.getElementById(sumId).textContent = sum;
     return sum;
   }
@@ -1370,31 +1419,31 @@
     let intSum = 0;
     const list = Array.isArray(report.refClinicList) ? report.refClinicList : [];
     list.forEach(item => {
-      const c = Number(item.count || 0);
+      const c = safeNum(item.count);
       const r = String(item.reason || '').toLowerCase();
       if (r.includes('diagnostic tool') || r.includes('tool')) toolSum += c;
       else if (r.includes('intervention')) intSum += c;
       else diagSum += c;
     });
-    const total = Number(report.refClinicTotal || (diagSum + toolSum + intSum));
+    const total = safeNum(report.refClinicTotal) || (diagSum + toolSum + intSum);
     return { diagSum, toolSum, intSum, total };
   }
 
   function buildCombinedClinicRefs() {
     const combined = [];
     catDiagnosisItems.forEach(item => {
-      if (Number(item.count || 0) > 0 || (item.label && item.label.trim())) {
-        combined.push({ diagnosis: item.label || 'Others (Diagnosis)', reason: 'For Diagnosis', count: Number(item.count || 0) });
+      if (safeNum(item.count) > 0 || (item.label && item.label.trim())) {
+        combined.push({ diagnosis: item.label || 'Others (Diagnosis)', reason: 'For Diagnosis', count: safeNum(item.count) });
       }
     });
     catDiagToolItems.forEach(item => {
-      if (Number(item.count || 0) > 0 || (item.label && item.label.trim())) {
-        combined.push({ diagnosis: item.label || 'Others (Diagnostic Tool)', reason: 'For Diagnostic Tool', count: Number(item.count || 0) });
+      if (safeNum(item.count) > 0 || (item.label && item.label.trim())) {
+        combined.push({ diagnosis: item.label || 'Others (Diagnostic Tool)', reason: 'For Diagnostic Tool', count: safeNum(item.count) });
       }
     });
     catInterventionItems.forEach(item => {
-      if (Number(item.count || 0) > 0 || (item.label && item.label.trim())) {
-        combined.push({ diagnosis: item.label || 'Others (Intervention)', reason: 'For Intervention', count: Number(item.count || 0) });
+      if (safeNum(item.count) > 0 || (item.label && item.label.trim())) {
+        combined.push({ diagnosis: item.label || 'Others (Intervention)', reason: 'For Intervention', count: safeNum(item.count) });
       }
     });
     return combined;
@@ -1421,16 +1470,16 @@
       const d = JSON.parse(raw);
       document.getElementById('periodStart').value = d.periodStart || '';
       document.getElementById('periodEnd').value = d.periodEnd || '';
-      document.getElementById('opdMedical').value = d.opdMedical || 0;
-      document.getElementById('opdSurgical').value = d.opdSurgical || 0;
-      document.getElementById('opdPediatrics').value = d.opdPediatrics || 0;
-      document.getElementById('opdMaternal').value = d.opdMaternal || 0;
-      privProfItems = d.privProfItems || [];
-      availMeds = d.availMeds || [];
-      scarcityMeds = d.scarcityMeds || [];
-      catDiagnosisItems = d.catDiagnosisItems || [];
-      catDiagToolItems = d.catDiagToolItems || [];
-      catInterventionItems = d.catInterventionItems || [];
+      document.getElementById('opdMedical').value = safeNum(d.opdMedical);
+      document.getElementById('opdSurgical').value = safeNum(d.opdSurgical);
+      document.getElementById('opdPediatrics').value = safeNum(d.opdPediatrics);
+      document.getElementById('opdMaternal').value = safeNum(d.opdMaternal);
+      privProfItems = Array.isArray(d.privProfItems) ? d.privProfItems : [];
+      availMeds = Array.isArray(d.availMeds) ? d.availMeds : [];
+      scarcityMeds = Array.isArray(d.scarcityMeds) ? d.scarcityMeds : [];
+      catDiagnosisItems = Array.isArray(d.catDiagnosisItems) ? d.catDiagnosisItems : [];
+      catDiagToolItems = Array.isArray(d.catDiagToolItems) ? d.catDiagToolItems : [];
+      catInterventionItems = Array.isArray(d.catInterventionItems) ? d.catInterventionItems : [];
       calcOpd();
       renderPrivProfList();
       renderMedList('avail');
@@ -1470,19 +1519,19 @@
         hospitalLevel: document.getElementById('bioLevel').value,
         periodStart: document.getElementById('periodStart').value,
         periodEnd: document.getElementById('periodEnd').value,
-        opdMedical: document.getElementById('opdMedical').value,
-        opdSurgical: document.getElementById('opdSurgical').value,
-        opdPediatrics: document.getElementById('opdPediatrics').value,
-        opdMaternal: document.getElementById('opdMaternal').value,
-        opdTotal: document.getElementById('opdTotalVal').textContent,
-        medicinesTotal: document.getElementById('availMedTotalVal').textContent,
+        opdMedical: safeNum(document.getElementById('opdMedical').value),
+        opdSurgical: safeNum(document.getElementById('opdSurgical').value),
+        opdPediatrics: safeNum(document.getElementById('opdPediatrics').value),
+        opdMaternal: safeNum(document.getElementById('opdMaternal').value),
+        opdTotal: safeNum(document.getElementById('opdTotalVal').textContent),
+        medicinesTotal: safeNum(document.getElementById('availMedTotalVal').textContent),
         medicinesList: availMeds,
-        refPharmacyTotal: document.getElementById('refPharmacyTotalVal').textContent,
+        refPharmacyTotal: safeNum(document.getElementById('refPharmacyTotalVal').textContent),
         refPharmacyList: scarcityMeds,
-        refClinicDiagnosisTotal: document.getElementById('sumDiagnosisVal').textContent,
-        refClinicDiagToolTotal: document.getElementById('sumDiagToolVal').textContent,
-        refClinicInterventionTotal: document.getElementById('sumInterventionVal').textContent,
-        refClinicTotal: document.getElementById('refClinicTotalVal').textContent,
+        refClinicDiagnosisTotal: safeNum(document.getElementById('sumDiagnosisVal').textContent),
+        refClinicDiagToolTotal: safeNum(document.getElementById('sumDiagToolVal').textContent),
+        refClinicInterventionTotal: safeNum(document.getElementById('sumInterventionVal').textContent),
+        refClinicTotal: safeNum(document.getElementById('refClinicTotalVal').textContent),
         refClinicList: buildCombinedClinicRefs()
       }
     };
@@ -1541,8 +1590,8 @@
   function renderZoneKPIs() {
     const r = adminDataCache.reports || [];
     document.getElementById('zoneKpiReports').textContent = r.length;
-    document.getElementById('zoneKpiOpd').textContent = r.reduce((a, b) => a + Number(b.opdTotal || 0), 0);
-    document.getElementById('zoneKpiRefPharm').textContent = r.reduce((a, b) => a + Number(b.refPharmacyTotal || 0), 0);
+    document.getElementById('zoneKpiOpd').textContent = r.reduce((a, b) => a + safeNum(b.opdTotal), 0);
+    document.getElementById('zoneKpiRefPharm').textContent = r.reduce((a, b) => a + safeNum(b.refPharmacyTotal), 0);
     document.getElementById('zoneKpiRefClinic').textContent = r.reduce((a, b) => a + getClinicBreakdown(b).total, 0);
   }
 
@@ -1559,12 +1608,12 @@
           <td>${new Date(r.submittedAt).toLocaleDateString()}</td>
           <td>${r.woreda}</td>
           <td><strong>${r.hospitalName}</strong></td>
-          <td><strong>${r.opdTotal}</strong></td>
+          <td><strong>${safeNum(r.opdTotal)}</strong></td>
           <td>${b.diagSum}</td>
           <td>${b.toolSum}</td>
           <td>${b.intSum}</td>
           <td><strong>${b.total}</strong></td>
-          <td><strong>${r.refPharmacyTotal || 0}</strong></td>
+          <td><strong>${safeNum(r.refPharmacyTotal)}</strong></td>
           <td>
             <div class="action-btns">
               <button class="btn btn-primary btn-sm" onclick="showReportDetail(${actualIdx})">Detail</button>
@@ -1625,10 +1674,10 @@
       return [
         r.reportId, r.submittedAt, r.zone, r.woreda, r.hospitalName,
         String(r.periodStart || '').slice(0, 10), String(r.periodEnd || '').slice(0, 10),
-        r.opdTotal || 0, r.medicinesTotal || 0,
+        safeNum(r.opdTotal), safeNum(r.medicinesTotal),
         b.diagSum, b.toolSum, b.intSum, b.total,
-        (r.refClinicList || []).map(c => `${c.diagnosis} [${c.reason}]: ${c.count || 0}`).join(' | '),
-        r.refPharmacyTotal || 0, formatPharmacyDetails(r)
+        (r.refClinicList || []).map(c => `${c.diagnosis} [${c.reason}]: ${safeNum(c.count)}`).join(' | '),
+        safeNum(r.refPharmacyTotal), formatPharmacyDetails(r)
       ];
     });
   }
@@ -1671,9 +1720,9 @@
 
     const summary = {
       reportCount: reports.length,
-      totalOpd: reports.reduce((a, b) => a + Number(b.opdTotal || 0), 0),
+      totalOpd: reports.reduce((a, b) => a + safeNum(b.opdTotal), 0),
       totalClinic: reports.reduce((a, b) => a + getClinicBreakdown(b).total, 0),
-      totalPharmacy: reports.reduce((a, b) => a + Number(b.refPharmacyTotal || 0), 0)
+      totalPharmacy: reports.reduce((a, b) => a + safeNum(b.refPharmacyTotal), 0)
     };
 
     try {
@@ -1703,9 +1752,9 @@
   // --- PLATFORM OWNER FUNCTIONS ---
   function renderOwnerKPIs() {
     const pkgs = adminDataCache.zonalPackages || [];
-    const totalReports = pkgs.reduce((a, b) => a + Number(b.reportCount || 0), 0);
-    const totalOpd = pkgs.reduce((a, b) => a + Number(b.totalOpd || 0), 0);
-    const totalRef = pkgs.reduce((a, b) => a + Number(b.totalClinic || 0) + Number(b.totalPharmacy || 0), 0);
+    const totalReports = pkgs.reduce((a, b) => a + safeNum(b.reportCount), 0);
+    const totalOpd = pkgs.reduce((a, b) => a + safeNum(b.totalOpd), 0);
+    const totalRef = pkgs.reduce((a, b) => a + safeNum(b.totalClinic) + safeNum(b.totalPharmacy), 0);
 
     document.getElementById('ownerKpiPackages').textContent = pkgs.length;
     document.getElementById('ownerKpiReports').textContent = totalReports;
@@ -1730,10 +1779,10 @@
           <td>${new Date(p.sentAt || Date.now()).toLocaleDateString()}</td>
           <td><strong>${p.zone}</strong></td>
           <td>${p.sentBy || '-'}</td>
-          <td><strong>${p.reportCount || 0}</strong></td>
-          <td><strong>${p.totalOpd || 0}</strong></td>
-          <td><strong>${p.totalClinic || 0}</strong></td>
-          <td><strong>${p.totalPharmacy || 0}</strong></td>
+          <td><strong>${safeNum(p.reportCount)}</strong></td>
+          <td><strong>${safeNum(p.totalOpd)}</strong></td>
+          <td><strong>${safeNum(p.totalClinic)}</strong></td>
+          <td><strong>${safeNum(p.totalPharmacy)}</strong></td>
           <td>
             <div class="action-btns">
               <button class="btn btn-primary btn-sm" onclick="viewZonalPackageDetail(${actualIdx})">Detail</button>
@@ -1750,12 +1799,12 @@
     if (!p) return;
     const rows = Array.isArray(p.rows) ? p.rows : [];
     const rowsHtml = rows.length
-      ? rows.map(r => `<tr><td>${r[4] || '-'}</td><td>${r[2] || '-'}</td><td>${r[7] || 0}</td><td>${r[12] || 0}</td><td>${r[14] || 0}</td></tr>`).join('')
+      ? rows.map(r => `<tr><td>${r[4] || '-'}</td><td>${r[2] || '-'}</td><td>${safeNum(r[7])}</td><td>${safeNum(r[12])}</td><td>${safeNum(r[14])}</td></tr>`).join('')
       : '<tr><td colspan="5">ዝርዝር ረድፎች አልተገኙም</td></tr>';
 
     document.getElementById('modalContent').innerHTML = `
       <p><strong>ዞን:</strong> ${p.zone} | <strong>የላከው ዞን አድሚን:</strong> ${p.sentBy || '-'} | <strong>ቀን:</strong> ${new Date(p.sentAt || Date.now()).toLocaleString()}</p>
-      <p><strong>ጠቅላላ ሪፖርቶች:</strong> ${p.reportCount || 0} | <strong>OPD:</strong> ${p.totalOpd || 0} | <strong>ግል ክሊኒክ:</strong> ${p.totalClinic || 0} | <strong>ግል ፋርማሲ:</strong> ${p.totalPharmacy || 0}</p>
+      <p><strong>ጠቅላላ ሪፖርቶች:</strong> ${safeNum(p.reportCount)} | <strong>OPD:</strong> ${safeNum(p.totalOpd)} | <strong>ግል ክሊኒክ:</strong> ${safeNum(p.totalClinic)} | <strong>ግል ፋርማሲ:</strong> ${safeNum(p.totalPharmacy)}</p>
       <table>
         <thead><tr><th>ሆስፒታል</th><th>ዞን</th><th>OPD</th><th>ግል ክሊኒክ</th><th>ግል ፋርማሲ</th></tr></thead>
         <tbody>${rowsHtml}</tbody>
@@ -1872,15 +1921,15 @@
   function showReportDetail(idx) {
     const r = adminDataCache.reports[idx];
     const b = getClinicBreakdown(r);
-    const pharmHtml = (r.refPharmacyList || []).map(p => `<li>${p.name}: <strong>${p.patients} ታካሚ</strong></li>`).join('') || '<li>የለም</li>';
-    const clinicHtml = (r.refClinicList || []).map(c => `<li>${c.diagnosis} (<strong>${c.reason}</strong>): <strong>${c.count} ታካሚ</strong></li>`).join('') || '<li>የለም</li>';
+    const pharmHtml = (r.refPharmacyList || []).map(p => `<li>${p.name}: <strong>${safeNum(p.patients)} ታካሚ</strong></li>`).join('') || '<li>የለም</li>';
+    const clinicHtml = (r.refClinicList || []).map(c => `<li>${c.diagnosis} (<strong>${c.reason}</strong>): <strong>${safeNum(c.count)} ታካሚ</strong></li>`).join('') || '<li>የለም</li>';
 
     document.getElementById('modalContent').innerHTML = `
       <p><strong>Report ID:</strong> ${r.reportId} | <strong>ሆስፒታል:</strong> ${r.hospitalName} (${r.hospitalLevel}) | <strong>ዞን:</strong> ${r.zone}</p>
-      <p><strong>OPD ዝርዝር:</strong> Medical (${r.opdMedical}), Surgical (${r.opdSurgical}), Pediatrics (${r.opdPediatrics}), Maternal (${r.opdMaternal}) — <strong>ድምር: ${r.opdTotal}</strong></p>
+      <p><strong>OPD ዝርዝር:</strong> Medical (${safeNum(r.opdMedical)}), Surgical (${safeNum(r.opdSurgical)}), Pediatrics (${safeNum(r.opdPediatrics)}), Maternal (${safeNum(r.opdMaternal)}) — <strong>ድምር: ${safeNum(r.opdTotal)}</strong></p>
       <p><strong>ወደ ግል ክሊኒክ ድምሮች:</strong> Diagnosis ብቻ: <strong>${b.diagSum}</strong> | Diagnostic Tool ብቻ: <strong>${b.toolSum}</strong> | Intervention ብቻ: <strong>${b.intSum}</strong> | <strong>አጠቃላይ ክሊኒክ: ${b.total}</strong></p>
       <h4>ወደ ግል ክሊኒክ የተላኩ ዝርዝር</h4><ul>${clinicHtml}</ul>
-      <h4>ወደ ግል ፋርማሲ የተላኩ መድኃኒቶች ዝርዝር (ድምር: <strong>${r.refPharmacyTotal || 0}</strong>)</h4><ul>${pharmHtml}</ul>
+      <h4>ወደ ግል ፋርማሲ የተላኩ መድኃኒቶች ዝርዝር (ድምር: <strong>${safeNum(r.refPharmacyTotal)}</strong>)</h4><ul>${pharmHtml}</ul>
     `;
     document.getElementById('detailModal').classList.remove('hidden');
   }
@@ -1891,14 +1940,14 @@
 
   function formatPharmacyDetails(r) {
     const list = Array.isArray(r.refPharmacyList) ? r.refPharmacyList : [];
-    return list.map(p => `${p.name} (${p.patients || 0})`).join('; ');
+    return list.map(p => `${p.name} (${safeNum(p.patients)})`).join('; ');
   }
 
   function formatClinicDetails(r, filterReason) {
     const list = Array.isArray(r.refClinicList) ? r.refClinicList : [];
     return list
       .filter(c => String(c.reason || '').toLowerCase().includes(filterReason.toLowerCase()))
-      .map(c => `${c.diagnosis} (${c.count || 0})`)
+      .map(c => `${c.diagnosis} (${safeNum(c.count)})`)
       .join('; ');
   }
 
@@ -1933,12 +1982,12 @@
     const rows = [[
       r.reportId, r.zone, r.woreda, r.hospitalName,
       String(r.periodStart || '').slice(0, 10), String(r.periodEnd || '').slice(0, 10),
-      r.opdTotal || 0,
+      safeNum(r.opdTotal),
       b.diagSum, formatClinicDetails(r, 'Diagnosis'),
       b.toolSum, formatClinicDetails(r, 'Diagnostic Tool'),
       b.intSum, formatClinicDetails(r, 'Intervention'),
       b.total,
-      r.refPharmacyTotal || 0, formatPharmacyDetails(r)
+      safeNum(r.refPharmacyTotal), formatPharmacyDetails(r)
     ]];
     const safeName = String(r.hospitalName || 'Hospital').replace(/[^a-zA-Z0-9\u1200-\u137F_-]/g, '_');
     downloadCSVFile(`${safeName}_Spreadsheet_Report.csv`, headers, rows);
