@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.1)</title>
+  <title>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.2)</title>
   <style>
     :root {
       --primary: #0f4c81;
@@ -130,8 +130,8 @@
 
 <header>
   <div>
-    <h1>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.1)</h1>
-    <p>ከመጀመሪያ ደረጃ ሆስፒታል እስከ ሪፈራል ሆስፒታል — ዞን ጤና መምሪያ ሪፖርት</p>
+    <h1>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.2)</h1>
+    <p>ከመጀመሪያ ደረጃ ሆስፒታል እስከ ሪፈራል ሆስፒታል — ዞን ጤና መምሪያ እና ፕላትፎርም አድሚን</p>
   </div>
   <div class="user-badge">
     <span id="userStatusText">ተጠቃሚ፡ አልገቡም</span>
@@ -416,20 +416,22 @@
     <div id="reviewContent"></div>
     <div class="footer-actions no-print">
       <button class="btn btn-outline" onclick="switchTab('page3')">← Back / Edit</button>
-      <button class="btn btn-accent" id="finalSubmitBtn" onclick="submitFinalReport()">Submit ወደ Google Sheet እና ዞን ጤና መምሪያ ላክ</button>
+      <button class="btn btn-accent" id="finalSubmitBtn" onclick="submitFinalReport()">Submit ወደ ዞናል አድሚን (Zone Admin) ላክ</button>
     </div>
   </section>
 
   <!-- ADMIN & REPORTS DASHBOARD -->
   <section id="adminSection" class="card hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-      <h2 style="border:none; margin:0;">አስተዳደር እና የሆስፒታሎች ሪፖርት (Admin Dashboard)</h2>
+      <h2 id="adminTitleHeading" style="border:none; margin:0;">አስተዳደር እና የሆስፒታሎች ሪፖርት (Admin Dashboard)</h2>
       <div class="no-print" style="display:flex; gap:8px;">
         <button class="btn btn-outline btn-sm" onclick="loadAdminDashboard()">አድስ (Refresh)</button>
         <button class="btn btn-accent btn-sm" onclick="exportReportsCSV()">Excel / CSV አውርድ</button>
         <button class="btn btn-primary btn-sm" onclick="window.print()">Print / PDF</button>
       </div>
     </div>
+
+    <div id="adminRoleBanner" class="alert alert-info" style="margin-top:12px;"></div>
 
     <!-- KPIs -->
     <div class="kpi-grid" style="margin-top:16px;">
@@ -447,7 +449,7 @@
       </div>
     </div>
 
-    <h3>ሀ. የሆስፒታሎች ሪፖርት Spreadsheet</h3>
+    <h3 id="reportsTableHeading">ሀ. የሆስፒታሎች ሪፖርት Spreadsheet</h3>
     <div style="overflow-x:auto;">
       <table>
         <thead>
@@ -460,7 +462,8 @@
             <th>መድኃኒት ብዛት</th>
             <th>ወደ ግል ፋርማሲ</th>
             <th>ወደ ግል ክሊኒክ</th>
-            <th>ዝርዝር</th>
+            <th>ሁኔታ (Status)</th>
+            <th>እርምጃ / ዝርዝር</th>
           </tr>
         </thead>
         <tbody id="adminReportsBody"></tbody>
@@ -469,13 +472,12 @@
 
     <!-- User Management -->
     <div class="no-print" id="userMgmtBlock" style="margin-top: 28px;">
-      <h3>ለ. ለተጠቃሚዎች Username እና Password መፍጠር / ማገድ</h3>
+      <h3 id="userMgmtHeading">ለ. ለተጠቃሚዎች Username እና Password መፍጠር / ማገድ</h3>
       <div class="grid-4">
         <div>
           <label>Role</label>
           <select id="newUserRole">
-            <option value="HOSPITAL">Hospital Reporter</option>
-            <option value="ZONE_ADMIN">Zone Admin (ዞን ጤና መምሪያ)</option>
+            <option value="ZONE_ADMIN">Zone Admin (ዞናል አድሚን)</option>
           </select>
         </div>
         <div>
@@ -483,8 +485,8 @@
           <input type="text" id="newUserZone" placeholder="ለምሳሌ፡ ሰሜን ጎንደር" />
         </div>
         <div>
-          <label>የሆስፒታል / መምሪያ ስም</label>
-          <input type="text" id="newUserFacility" placeholder="ለምሳሌ፡ ሳንጃ የመጀመሪያ ደረጃ ሆስፒታል" />
+          <label id="newFacilityLabel">የዞን ጤና መምሪያ / ሆስፒታል ስም</label>
+          <input type="text" id="newUserFacility" placeholder="ስም ያስገቡ" />
         </div>
         <div>
           <label>Username</label>
@@ -664,22 +666,39 @@
       document.getElementById('userStatusText').textContent = `ተጠቃሚ፡ ${currentUser.username} (${currentUser.facility})`;
       document.getElementById('logoutBtn').classList.remove('hidden');
 
-      if (currentUser.role === 'OWNER' || currentUser.role === 'ZONE_ADMIN') {
+      if (currentUser.role === 'OWNER') {
         document.getElementById('navAdmin').disabled = false;
-        if (currentUser.role === 'ZONE_ADMIN') {
-          document.getElementById('zoneEmailBlock').classList.add('hidden');
-          document.getElementById('newUserRole').innerHTML = '<option value="HOSPITAL">Hospital Reporter</option>';
-          document.getElementById('newUserZone').value = currentUser.zone;
-          document.getElementById('newUserZone').disabled = true;
-        }
+        document.getElementById('adminTitleHeading').textContent = 'ፕላትፎርም አድሚን ዳሽቦርድ (Platform Admin)';
+        document.getElementById('adminRoleBanner').innerHTML = '<strong>ፕላትፎርም አድሚን (OWNER)፡</strong> እርስዎ ለ<strong>ዞናል አድሚኖች (Zone Admins)</strong> ብቻ Username እና Password መፍጠር ይችላሉ፤ እንዲሁም ዞናል አድሚኖች <strong>Forward</strong> ያደረጓቸውን ሪፖርቶች እዚህ ያያሉ።';
+        document.getElementById('reportsTableHeading').textContent = 'ሀ. ከዞናል አድሚኖች የተላኩ (Forwarded) ሪፖርቶች';
+        document.getElementById('userMgmtHeading').textContent = 'ለ. ለዞናል አድሚኖች (Zone Admins) Username እና Password መፍጠር / ማገድ';
+        document.getElementById('newUserRole').innerHTML = '<option value="ZONE_ADMIN">Zone Admin (ዞናል አድሚን)</option>';
+        document.getElementById('newUserZone').value = '';
+        document.getElementById('newUserZone').disabled = false;
+        document.getElementById('newFacilityLabel').textContent = 'የዞን ጤና መምሪያ ስም';
+        document.getElementById('zoneEmailBlock').classList.remove('hidden');
+        openAdmin();
+      } else if (currentUser.role === 'ZONE_ADMIN') {
+        document.getElementById('navAdmin').disabled = false;
+        document.getElementById('adminTitleHeading').textContent = `ዞናል አድሚን ዳሽቦርድ — ${currentUser.zone} ዞን`;
+        document.getElementById('adminRoleBanner').innerHTML = `<strong>ዞናል አድሚን (${currentUser.zone})፡</strong> በእርስዎ ዞን ላሉ <strong>ሆስፒታሎች</strong> ብቻ Username እና Password ይፍጠሩ፤ ከሆስፒታሎች የገቡ ሪፖርቶችን ገምግመው ወደ <strong>Platform Admin</strong> ይላኩ (Forward)።`;
+        document.getElementById('reportsTableHeading').textContent = `ሀ. ከ${currentUser.zone} ዞን ሆስፒታሎች የገቡ ሪፖርቶች`;
+        document.getElementById('userMgmtHeading').textContent = `ለ. በ${currentUser.zone} ዞን ላሉ ሆስፒታሎች Username እና Password መፍጠር / ማገድ`;
+        document.getElementById('newUserRole').innerHTML = '<option value="HOSPITAL">Hospital Reporter (ሆስፒታል)</option>';
+        document.getElementById('newUserZone').value = currentUser.zone;
+        document.getElementById('newUserZone').disabled = true;
+        document.getElementById('newFacilityLabel').textContent = 'የሆስፒታሉ ስም';
+        document.getElementById('zoneEmailBlock').classList.add('hidden');
         openAdmin();
       } else {
+        // HOSPITAL
         document.getElementById('navPage1').disabled = false;
         document.getElementById('navPage2').disabled = false;
         document.getElementById('navPage3').disabled = false;
         document.getElementById('navReview').disabled = false;
 
         document.getElementById('bioZone').value = currentUser.zone || '';
+        document.getElementById('bioZone').disabled = true;
         document.getElementById('bioHospital').value = currentUser.facility || '';
         await loadSavedBiographic(currentUser.facility);
         switchTab('page1');
@@ -708,7 +727,7 @@
       const res = await apiCall({ action: 'get_biographic', hospital: hospitalName });
       if (res.success && res.data) {
         const d = res.data;
-        document.getElementById('bioZone').value = d.zone || '';
+        document.getElementById('bioZone').value = d.zone || currentUser.zone || '';
         document.getElementById('bioWoreda').value = d.woreda || '';
         document.getElementById('bioHospital').value = d.hospitalName || hospitalName;
         document.getElementById('bioLevel').value = d.hospitalLevel || 'Primary Hospital';
@@ -725,8 +744,9 @@
 
   function setBioLock(locked, dateStr) {
     bioLocked = locked;
-    const fields = ['bioCountry', 'bioRegion', 'bioZone', 'bioWoreda', 'bioHospital', 'bioLevel', 'bioPopulation', 'bioPrivateNotes', 'profSearchInput', 'privProfSearchInput'];
+    const fields = ['bioCountry', 'bioRegion', 'bioWoreda', 'bioHospital', 'bioLevel', 'bioPopulation', 'bioPrivateNotes', 'profSearchInput', 'privProfSearchInput'];
     fields.forEach(id => document.getElementById(id).disabled = locked);
+    document.getElementById('bioZone').disabled = true;
     const banner = document.getElementById('bioStatusBanner');
     if (locked) {
       banner.classList.remove('hidden');
@@ -1108,7 +1128,7 @@
       alert('ሪፖርቱ አልተላከም፤ ኢንተርኔትዎን ያረጋግጡ (መረጃዎ በDraft ተቀምጧል)።');
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Submit ወደ Google Sheet እና ዞን ጤና መምሪያ ላክ';
+      btn.textContent = 'Submit ወደ ዞናል አድሚን (Zone Admin) ላክ';
     }
   }
 
@@ -1148,19 +1168,50 @@
     const filtered = adminDataCache.reports.filter(r =>
       String(r.hospitalName).toLowerCase().includes(q) || String(r.zone).toLowerCase().includes(q)
     );
-    document.getElementById('adminReportsBody').innerHTML = filtered.map((r, idx) => `
-      <tr>
-        <td>${new Date(r.submittedAt).toLocaleDateString()}</td>
-        <td>${r.zone} / ${r.woreda}</td>
-        <td><strong>${r.hospitalName}</strong></td>
-        <td>${String(r.periodStart).slice(0,10)} → ${String(r.periodEnd).slice(0,10)}</td>
-        <td><strong>${r.opdTotal}</strong></td>
-        <td>${r.medicinesTotal}</td>
-        <td>${r.refPharmacyTotal}</td>
-        <td>${r.refClinicTotal}</td>
-        <td><button class="btn btn-primary btn-sm" onclick="showReportDetail(${idx})">Detail</button></td>
-      </tr>
-    `).join('');
+    document.getElementById('adminReportsBody').innerHTML = filtered.map((r, idx) => {
+      const isForwarded = r.status === 'Forwarded_To_Owner';
+      const statusBadge = isForwarded
+        ? `<span class="badge badge-ok">ለPlatform Admin ተልኳል</span>`
+        : `<span class="badge badge-warn">ዞናል አድሚን ጋር (Pending)</span>`;
+
+      const forwardBtn = (currentUser.role === 'ZONE_ADMIN' && !isForwarded)
+        ? `<button class="btn btn-accent btn-sm" onclick="forwardReport('${r.reportId}')">ወደ Platform Admin ላክ</button>`
+        : '';
+
+      return `
+        <tr>
+          <td>${new Date(r.submittedAt).toLocaleDateString()}</td>
+          <td>${r.zone} / ${r.woreda}</td>
+          <td><strong>${r.hospitalName}</strong></td>
+          <td>${String(r.periodStart).slice(0,10)} → ${String(r.periodEnd).slice(0,10)}</td>
+          <td><strong>${r.opdTotal}</strong></td>
+          <td>${r.medicinesTotal}</td>
+          <td>${r.refPharmacyTotal}</td>
+          <td>${r.refClinicTotal}</td>
+          <td>${statusBadge}</td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="showReportDetail(${idx})">Detail</button>
+            ${forwardBtn}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function forwardReport(reportId) {
+    if (!confirm('ይህን ሪፖርት ገምግመው ወደ ፕላትፎርም አድሚን (Platform Admin) ለመላክ እርግጠኛ ነዎት?')) return;
+    try {
+      const res = await apiCall({
+        action: 'forward_report',
+        reportId: reportId,
+        forwardedBy: currentUser.username,
+        zone: currentUser.zone
+      });
+      alert(res.message);
+      if (res.success) loadAdminDashboard();
+    } catch (e) {
+      alert('ሪፖርቱን መላክ አልተቻለም።');
+    }
   }
 
   function showReportDetail(idx) {
@@ -1170,6 +1221,7 @@
 
     document.getElementById('modalContent').innerHTML = `
       <p><strong>Report ID:</strong> ${r.reportId} | <strong>ሆስፒታል:</strong> ${r.hospitalName} (${r.hospitalLevel})</p>
+      <p><strong>ሁኔታ:</strong> ${r.status === 'Forwarded_To_Owner' ? 'ለPlatform Admin ተልኳል (' + (r.forwardedBy || '') + ')' : 'ዞናል አድሚን ጋር ያለ'}</p>
       <p><strong>OPD ዝርዝር:</strong> Medical (${r.opdMedical}), Surgical (${r.opdSurgical}), Pediatrics (${r.opdPediatrics}), Maternal (${r.opdMaternal})</p>
       <h4>ወደ ግል ፋርማሲ የተላኩ መድኃኒቶች ዝርዝር</h4><ul>${pharmHtml}</ul>
       <h4>ወደ ግል ክሊኒክ የተላኩ ምክንያቶች ዝርዝር</h4><ul>${clinicHtml}</ul>
@@ -1182,10 +1234,10 @@
   }
 
   function exportReportsCSV() {
-    const headers = ['ReportID', 'SubmittedAt', 'Zone', 'Woreda', 'Hospital', 'PeriodStart', 'PeriodEnd', 'OPD_Total', 'Medicines_Total', 'Ref_Pharmacy', 'Ref_Clinic'];
+    const headers = ['ReportID', 'SubmittedAt', 'Zone', 'Woreda', 'Hospital', 'PeriodStart', 'PeriodEnd', 'OPD_Total', 'Medicines_Total', 'Ref_Pharmacy', 'Ref_Clinic', 'Status'];
     const rows = adminDataCache.reports.map(r => [
       r.reportId, r.submittedAt, r.zone, r.woreda, r.hospitalName, r.periodStart, r.periodEnd,
-      r.opdTotal, r.medicinesTotal, r.refPharmacyTotal, r.refClinicTotal
+      r.opdTotal, r.medicinesTotal, r.refPharmacyTotal, r.refClinicTotal, r.status
     ]);
     const csv = [headers.join(','), ...rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1196,13 +1248,16 @@
   }
 
   function generateRandomPass() {
-    document.getElementById('newPassword').value = 'Hosp@' + Math.floor(1000 + Math.random() * 9000);
+    const prefix = currentUser && currentUser.role === 'OWNER' ? 'Zone@' : 'Hosp@';
+    document.getElementById('newPassword').value = prefix + Math.floor(1000 + Math.random() * 9000);
   }
 
   async function createUser() {
     const payload = {
       action: 'manage_user',
       subAction: 'add',
+      actorRole: currentUser.role,
+      actorZone: currentUser.zone,
       role: document.getElementById('newUserRole').value,
       zone: document.getElementById('newUserZone').value.trim(),
       facility: document.getElementById('newUserFacility').value.trim(),
@@ -1219,7 +1274,13 @@
   }
 
   async function toggleUserStatus(username) {
-    const res = await apiCall({ action: 'manage_user', subAction: 'toggle', username });
+    const res = await apiCall({
+      action: 'manage_user',
+      subAction: 'toggle',
+      actorRole: currentUser.role,
+      actorZone: currentUser.zone,
+      username
+    });
     if (res.success) loadAdminDashboard();
   }
 
