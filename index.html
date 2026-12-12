@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.5)</title>
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ጤና መረጃ" />
+  <link rel="manifest" href="manifest.json" />
+  <link id="dynamicFavicon" rel="icon" type="image/png" href="icon.png" />
+  <link id="dynamicAppleIcon" rel="apple-touch-icon" href="icon.png" />
+  <title>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (PWA v2.5)</title>
   <style>
     :root {
       --primary: #0f4c81;
@@ -26,9 +33,19 @@
     }
     header h1 { margin: 0; font-size: 1.25rem; }
     header p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.9; }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .app-logo-thumb {
+      width: 48px; height: 48px; border-radius: 12px; object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.65); background: #fff;
+    }
     .user-badge {
       background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 20px;
-      font-size: 0.85rem; display: flex; align-items: center; gap: 10px;
+      font-size: 0.85rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .install-banner {
+      background: #ecfeff; border: 1px solid #99f6e4; color: #115e59;
+      padding: 10px 16px; border-radius: 10px; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
     .container { max-width: 1120px; margin: 20px auto; padding: 0 16px 50px; }
     .nav-tabs {
@@ -118,7 +135,7 @@
     }
     .action-btns { display: flex; gap: 5px; flex-wrap: wrap; }
     @media print {
-      .no-print, .nav-tabs, header button { display: none !important; }
+      .no-print, .nav-tabs, header button, .install-banner { display: none !important; }
       body { background: #fff; }
       .card { box-shadow: none; border: none; }
     }
@@ -127,17 +144,36 @@
 <body>
 
 <header>
-  <div>
-    <h1>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.5)</h1>
-    <p>ሆስፒታል → ዞን አድሚን → ፕላትፎርም አድሚን (ቅደም ተከተሉን የጠበቀ የቁጥጥር ስርዓት)</p>
+  <div class="header-left">
+    <img id="headerAppLogo" src="icon.png" alt="ጤና መረጃ" class="app-logo-thumb" />
+    <div>
+      <h1>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ</h1>
+      <p>ጤና መረጃ — ሆስፒታል → ዞን አድሚን → ፕላትፎርም አድሚን</p>
+    </div>
   </div>
   <div class="user-badge">
     <span id="userStatusText">ተጠቃሚ፡ አልገቡም</span>
+    <button id="headerInstallBtn" class="btn btn-accent btn-sm hidden" onclick="triggerInstallApp()">Install App</button>
     <button id="logoutBtn" class="btn btn-danger hidden" onclick="logout()">ውጣ</button>
   </div>
 </header>
 
 <div class="container">
+  <!-- PWA Install Banner -->
+  <div id="installBanner" class="install-banner no-print hidden">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <img id="bannerAppLogo" src="icon.png" alt="ጤና መረጃ" style="width:36px; height:36px; border-radius:8px; object-fit:cover;" />
+      <div>
+        <strong>ጤና መረጃ (Health Service App)</strong> — በስልክዎ ላይ እንደ አፕሊኬሽን ይጫኑ።
+        <div id="iosInstallHint" class="hidden" style="font-size:0.82rem; margin-top:2px;">iPhone/iPad ላይ፡ የSafari <strong>Share</strong> ቁልፍን ተጭነው <strong>"Add to Home Screen"</strong> ይምረጡ።</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button id="bannerInstallBtn" class="btn btn-accent btn-sm" onclick="triggerInstallApp()">Install App</button>
+      <button class="btn btn-outline btn-sm" onclick="dismissInstallBanner()">ዝጋ</button>
+    </div>
+  </div>
+
   <!-- Navigation -->
   <div class="nav-tabs no-print" id="mainNav">
     <button class="nav-tab active" data-tab="loginSection" onclick="switchTab('loginSection')">መግቢያ (Login)</button>
@@ -720,11 +756,130 @@
   let catDiagToolItems = [];
   let catInterventionItems = [];
   let adminDataCache = { reports: [], users: [], zones: [], zonalPackages: [] };
+  let deferredInstallPrompt = null;
 
   window.onload = () => {
     renderCategoryLists();
     loadDraft();
+    initPWABrandingAndInstall();
   };
+
+  // --- PWA BRANDING ("ጤና መረጃ") & INSTALL ---
+  function initPWABrandingAndInstall() {
+    const cachedLogo = localStorage.getItem('hsmp_branded_icon_dataurl');
+    if (cachedLogo) {
+      applyBrandedIcon(cachedLogo);
+    }
+
+    const baseImg = new Image();
+    baseImg.crossOrigin = 'anonymous';
+    baseImg.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = baseImg.naturalWidth || 512;
+        canvas.height = baseImg.naturalHeight || 512;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(baseImg, 0, 0, canvas.width, canvas.height);
+
+        // ከጀርባ በቀኝ በኩል ያለውን "Doctor" ሰሌዳ ሸፍኖ "ጤና መረጃ" ማድረግ
+        const signX = Math.round(canvas.width * 0.755);
+        const signY = Math.round(canvas.height * 0.13);
+        const signW = Math.round(canvas.width * 0.235);
+        const signH = Math.round(canvas.height * 0.22);
+
+        ctx.fillStyle = '#e8eff7';
+        ctx.fillRect(signX, signY, signW, signH);
+
+        ctx.strokeStyle = '#0f4c81';
+        ctx.lineWidth = Math.max(2, Math.round(canvas.width * 0.004));
+        ctx.strokeRect(signX, signY, signW, signH);
+
+        // ቀይ መስቀል በሰሌዳው ላይ
+        const crossSize = Math.round(signH * 0.24);
+        const crossThickness = Math.max(4, Math.round(crossSize * 0.34));
+        const crossCenterX = signX + Math.round(signW * 0.5);
+        const crossCenterY = signY + Math.round(signH * 0.30);
+
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(crossCenterX - crossThickness / 2, crossCenterY - crossSize / 2, crossThickness, crossSize);
+        ctx.fillRect(crossCenterX - crossSize / 2, crossCenterY - crossThickness / 2, crossSize, crossThickness);
+
+        // "ጤና መረጃ" ጽሑፍ
+        ctx.fillStyle = '#0f3d68';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const fontSize = Math.max(12, Math.round(signW * 0.19));
+        ctx.font = `bold ${fontSize}px 'Segoe UI', Nyala, sans-serif`;
+        ctx.fillText('ጤና መረጃ', crossCenterX, signY + Math.round(signH * 0.68));
+
+        const dataUrl = canvas.toDataURL('image/png');
+        localStorage.setItem('hsmp_branded_icon_dataurl', dataUrl);
+        applyBrandedIcon(dataUrl);
+      } catch (e) {}
+    };
+    baseImg.src = 'icon.png';
+
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const bannerDismissed = localStorage.getItem('hsmp_install_banner_dismissed') === '1';
+
+    if (!isStandalone && !bannerDismissed) {
+      if (isIos) {
+        document.getElementById('iosInstallHint').classList.remove('hidden');
+        document.getElementById('bannerInstallBtn').classList.add('hidden');
+        document.getElementById('installBanner').classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!localStorage.getItem('hsmp_install_banner_dismissed')) {
+        document.getElementById('installBanner').classList.remove('hidden');
+      }
+      document.getElementById('headerInstallBtn').classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      document.getElementById('installBanner').classList.add('hidden');
+      document.getElementById('headerInstallBtn').classList.add('hidden');
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+
+  function applyBrandedIcon(dataUrl) {
+    const headerLogo = document.getElementById('headerAppLogo');
+    const bannerLogo = document.getElementById('bannerAppLogo');
+    const favicon = document.getElementById('dynamicFavicon');
+    const appleIcon = document.getElementById('dynamicAppleIcon');
+    if (headerLogo) headerLogo.src = dataUrl;
+    if (bannerLogo) bannerLogo.src = dataUrl;
+    if (favicon) favicon.href = dataUrl;
+    if (appleIcon) appleIcon.href = dataUrl;
+  }
+
+  async function triggerInstallApp() {
+    if (!deferredInstallPrompt) {
+      alert('አፕሊኬሽኑን ለመጫን የአሳሽዎን Menu (⋮) በመጫን "Install app" ወይም "Add to Home screen" ይምረጡ።');
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (choice && choice.outcome === 'accepted') {
+      document.getElementById('installBanner').classList.add('hidden');
+      document.getElementById('headerInstallBtn').classList.add('hidden');
+    }
+  }
+
+  function dismissInstallBanner() {
+    localStorage.setItem('hsmp_install_banner_dismissed', '1');
+    document.getElementById('installBanner').classList.add('hidden');
+  }
 
   function getGasUrl() {
     return (localStorage.getItem('hsmp_gas_url') || EMBEDDED_GAS_URL || '').trim();
