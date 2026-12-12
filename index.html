@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.3)</title>
+  <title>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.4)</title>
   <style>
     :root {
       --primary: #0f4c81;
@@ -48,7 +48,6 @@
     h2 { margin-top: 0; color: var(--primary); font-size: 1.2rem; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; }
     h3 { color: #334155; font-size: 1.02rem; margin: 18px 0 10px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
     label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 5px; color: #334155; }
     input, select, textarea {
@@ -129,8 +128,8 @@
 
 <header>
   <div>
-    <h1>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.3)</h1>
-    <p>ከመጀመሪያ ደረጃ ሆስፒታል እስከ ሪፈራል ሆስፒታል — ደህንነቱ የተጠበቀ የሪፖርት እና የቁጥጥር ስርዓት</p>
+    <h1>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.4)</h1>
+    <p>ከመጀመሪያ ደረጃ ሆስፒታል እስከ ሪፈራል ሆስፒታል — የዞን እና የፕላትፎርም አድሚን Spreadsheet ሪፖርት</p>
   </div>
   <div class="user-badge">
     <span id="userStatusText">ተጠቃሚ፡ አልገቡም</span>
@@ -149,7 +148,7 @@
     <button class="nav-tab" data-tab="adminSection" id="navAdmin" disabled onclick="openAdmin()">Admin & Reports</button>
   </div>
 
-  <!-- LOGIN SECTION (Clean: No owner credentials or URLs exposed publicly) -->
+  <!-- LOGIN SECTION -->
   <section id="loginSection" class="card">
     <h2>ወደ መድረኩ መግቢያ (Login)</h2>
     <div class="alert alert-info">
@@ -422,12 +421,13 @@
       <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-outline btn-sm" onclick="loadAdminDashboard()">አድስ (Refresh)</button>
         <button class="btn btn-accent btn-sm" onclick="exportReportsCSV()">ሙሉ Spreadsheet (CSV) አውርድ</button>
-        <button class="btn btn-primary btn-sm" onclick="window.print()">Print / PDF</button>
+        <button class="btn btn-primary btn-sm" id="sendZoneToOwnerBtn" onclick="sendZonalSpreadsheetToOwner()">የዞኑን Spreadsheet ወደ ፕላትፎርም አድሚን ላክ</button>
+        <button class="btn btn-outline btn-sm" onclick="window.print()">Print / PDF</button>
       </div>
     </div>
 
     <div class="alert alert-info" style="margin-top:12px;">
-      <strong>የSpreadsheet ሪፖርት ቅርጽ፡</strong> የሚወርደው Spreadsheet ለእያንዳንዱ ሆስፒታል ሪፖርት <strong>ለግል ክሊኒክ የተላኩትን</strong> (Diagnosis ብቻ፣ Diagnostic Tool ብቻ፣ Intervention ብቻ እና አጠቃላይ የግል ክሊኒክ ድምር) እንዲሁም <strong>ለግል መድኃኒት ቤት የተላኩትን</strong> (የመድኃኒት ዝርዝር እና አጠቃላይ ድምር) ለይቶ ያካትታል።
+      <strong>የSpreadsheet ሪፖርት ቅርጽ፡</strong> የሚወርደው ወይም ወደ ፕላትፎርም አድሚን የሚላከው Spreadsheet ለእያንዳንዱ ሆስፒታል ሪፖርት <strong>ለግል ክሊኒክ የተላኩትን</strong> (Diagnosis ብቻ፣ Diagnostic Tool ብቻ፣ Intervention ብቻ እና አጠቃላይ የግል ክሊኒክ ድምር) እንዲሁም <strong>ለግል መድኃኒት ቤት የተላኩትን</strong> (የመድኃኒት ዝርዝር እና አጠቃላይ ድምር) ለይቶ ያካትታል።
     </div>
 
     <!-- KPIs -->
@@ -465,6 +465,28 @@
         </thead>
         <tbody id="adminReportsBody"></tbody>
       </table>
+    </div>
+
+    <!-- OWNER-ONLY RECEIVED ZONAL SPREADSHEET PACKAGES -->
+    <div class="hidden" id="zonalPackagesBlock" style="margin-top: 28px;">
+      <h3>ከዞን አድሚኖች ወደ ፕላትፎርም አድሚን የተላኩ Spreadsheet ሪፖርቶች</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>የተላከበት ቀን</th>
+              <th>ዞን</th>
+              <th>የላከው አድሚን</th>
+              <th>የሪፖርቶች ብዛት</th>
+              <th>ጠቅላላ OPD</th>
+              <th>ግል ክሊኒክ ድምር</th>
+              <th>ግል ፋርማሲ ድምር</th>
+              <th>እርምጃ</th>
+            </tr>
+          </thead>
+          <tbody id="zonalPackagesBody"></tbody>
+        </table>
+      </div>
     </div>
 
     <!-- User Management -->
@@ -583,7 +605,6 @@
 </div>
 
 <script>
-  // በኮዱ ውስጥ በቀጥታ ሊዋቀር የሚችል የApps Script Web App URL (ካለ) ወይም በOwner Settings የሚቀመጥ
   const EMBEDDED_GAS_URL = "";
   const EMBEDDED_SHEET_URL = "";
 
@@ -666,7 +687,7 @@
   let catDiagnosisItems = [];
   let catDiagToolItems = [];
   let catInterventionItems = [];
-  let adminDataCache = { reports: [], users: [], zones: [] };
+  let adminDataCache = { reports: [], users: [], zones: [], zonalPackages: [] };
 
   window.onload = () => {
     renderCategoryLists();
@@ -674,19 +695,11 @@
   };
 
   function getGasUrl() {
-    return (
-      localStorage.getItem('hsmp_gas_url') ||
-      EMBEDDED_GAS_URL ||
-      ''
-    ).trim();
+    return (localStorage.getItem('hsmp_gas_url') || EMBEDDED_GAS_URL || '').trim();
   }
 
   function getSheetUrl() {
-    return (
-      localStorage.getItem('hsmp_sheet_url') ||
-      EMBEDDED_SHEET_URL ||
-      ''
-    ).trim();
+    return (localStorage.getItem('hsmp_sheet_url') || EMBEDDED_SHEET_URL || '').trim();
   }
 
   function refreshSheetLinkButton() {
@@ -739,22 +752,28 @@
 
       if (currentUser.role === 'OWNER' || currentUser.role === 'ZONE_ADMIN') {
         document.getElementById('navAdmin').disabled = false;
+        const sendZoneBtn = document.getElementById('sendZoneToOwnerBtn');
         if (currentUser.role === 'OWNER') {
           document.getElementById('ownerSettingsBlock').classList.remove('hidden');
           document.getElementById('zoneEmailBlock').classList.remove('hidden');
+          document.getElementById('zonalPackagesBlock').classList.remove('hidden');
           document.getElementById('ownerGasUrlInput').value = getGasUrl();
           document.getElementById('ownerSheetUrlInput').value = getSheetUrl();
+          sendZoneBtn.classList.add('hidden');
           refreshSheetLinkButton();
         } else {
           document.getElementById('ownerSettingsBlock').classList.add('hidden');
           document.getElementById('zoneEmailBlock').classList.add('hidden');
+          document.getElementById('zonalPackagesBlock').classList.add('hidden');
           document.getElementById('newUserRole').innerHTML = '<option value="HOSPITAL">Hospital Reporter</option>';
           document.getElementById('newUserZone').value = currentUser.zone;
           document.getElementById('newUserZone').disabled = true;
+          sendZoneBtn.classList.remove('hidden');
         }
         openAdmin();
       } else {
         document.getElementById('ownerSettingsBlock').classList.add('hidden');
+        document.getElementById('zonalPackagesBlock').classList.add('hidden');
         document.getElementById('navPage1').disabled = false;
         document.getElementById('navPage2').disabled = false;
         document.getElementById('navPage3').disabled = false;
@@ -829,17 +848,11 @@
     const gasUrl = document.getElementById('ownerGasUrlInput').value.trim();
     const sheetUrl = document.getElementById('ownerSheetUrlInput').value.trim();
 
-    if (gasUrl) {
-      localStorage.setItem('hsmp_gas_url', gasUrl);
-    } else {
-      localStorage.removeItem('hsmp_gas_url');
-    }
+    if (gasUrl) localStorage.setItem('hsmp_gas_url', gasUrl);
+    else localStorage.removeItem('hsmp_gas_url');
 
-    if (sheetUrl) {
-      localStorage.setItem('hsmp_sheet_url', sheetUrl);
-    } else {
-      localStorage.removeItem('hsmp_sheet_url');
-    }
+    if (sheetUrl) localStorage.setItem('hsmp_sheet_url', sheetUrl);
+    else localStorage.removeItem('hsmp_sheet_url');
 
     refreshSheetLinkButton();
     alert('የOwner የስርዓት ማዘመኛዎች ተቀምጠዋል።');
@@ -1288,9 +1301,15 @@
         zone: currentUser.zone
       });
       if (res.success) {
-        adminDataCache = res;
+        adminDataCache = {
+          reports: res.reports || [],
+          users: res.users || [],
+          zones: res.zones || [],
+          zonalPackages: res.zonalPackages || []
+        };
         renderAdminKPIs();
         renderReportsTable();
+        renderZonalPackagesTable();
         renderUsersTable();
         renderZonesTable();
       }
@@ -1334,6 +1353,151 @@
     }).join('');
   }
 
+  function buildSpreadsheetRowsFromReports(reports) {
+    return (reports || []).map(r => {
+      const b = getClinicBreakdown(r);
+      return [
+        r.reportId, r.submittedAt, r.zone, r.woreda, r.hospitalName,
+        String(r.periodStart || '').slice(0, 10), String(r.periodEnd || '').slice(0, 10),
+        r.opdTotal || 0, r.medicinesTotal || 0,
+        b.diagSum, b.toolSum, b.intSum, b.total,
+        (r.refClinicList || []).map(c => `${c.diagnosis} [${c.reason}]: ${c.count || 0}`).join(' | '),
+        r.refPharmacyTotal || 0, formatPharmacyDetails(r)
+      ];
+    });
+  }
+
+  function getSpreadsheetHeaders() {
+    return [
+      'ReportID', 'SubmittedAt', 'Zone', 'Woreda', 'Hospital', 'PeriodStart', 'PeriodEnd',
+      'OPD_Total', 'Medicines_Total',
+      'PrivateClinic_Diagnosis_Only', 'PrivateClinic_DiagTool_Only', 'PrivateClinic_Intervention_Only',
+      'PrivateClinic_Total', 'PrivateClinic_Details',
+      'PrivatePharmacy_Total', 'PrivatePharmacy_Details'
+    ];
+  }
+
+  function buildCSVString(headers, rows) {
+    return '\uFEFF' + [
+      headers.join(','),
+      ...rows.map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+    ].join('\n');
+  }
+
+  async function sendZonalSpreadsheetToOwner() {
+    if (!currentUser || currentUser.role !== 'ZONE_ADMIN') return;
+    const reports = adminDataCache.reports || [];
+    if (!reports.length) {
+      alert('የሚላኩ የሆስፒታል ሪፖርቶች አልተገኙም።');
+      return;
+    }
+
+    const ok = confirm(`የ${currentUser.zone} ዞንን ${reports.length} ሪፖርቶች እንደ Spreadsheet ወደ ፕላትፎርም አድሚን ይላኩ?`);
+    if (!ok) return;
+
+    const btn = document.getElementById('sendZoneToOwnerBtn');
+    btn.disabled = true;
+    btn.textContent = 'በመላክ ላይ...';
+
+    const headers = getSpreadsheetHeaders();
+    const rows = buildSpreadsheetRowsFromReports(reports);
+    const csvContent = buildCSVString(headers, rows);
+
+    const summary = {
+      reportCount: reports.length,
+      totalOpd: reports.reduce((a, b) => a + Number(b.opdTotal || 0), 0),
+      totalClinic: reports.reduce((a, b) => a + getClinicBreakdown(b).total, 0),
+      totalPharmacy: reports.reduce((a, b) => a + Number(b.refPharmacyTotal || 0), 0)
+    };
+
+    try {
+      const res = await apiCall({
+        action: 'submit_zonal_spreadsheet_to_owner',
+        zone: currentUser.zone,
+        sentBy: currentUser.username,
+        summary,
+        headers,
+        rows,
+        csvContent
+      });
+
+      if (res.success) {
+        alert(res.message || 'የዞኑ Spreadsheet ሪፖርት ወደ ፕላትፎርም አድሚን በተሳካ ሁኔታ ተልኳል።');
+      } else {
+        alert(res.message || 'መላክ አልተቻለም።');
+      }
+    } catch (e) {
+      alert('ግንኙነት አልተሳካም፤ እንደገና ይሞክሩ።');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'የዞኑን Spreadsheet ወደ ፕላትፎርም አድሚን ላክ';
+    }
+  }
+
+  function renderZonalPackagesTable() {
+    const pkgs = adminDataCache.zonalPackages || [];
+    const tbody = document.getElementById('zonalPackagesBody');
+    if (!tbody) return;
+    if (!pkgs.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted);">እስካሁን ከዞን አድሚኖች የተላከ Spreadsheet ሪፖርት የለም።</td></tr>';
+      return;
+    }
+    tbody.innerHTML = pkgs.map((p, idx) => `
+      <tr>
+        <td>${new Date(p.sentAt || Date.now()).toLocaleDateString()}</td>
+        <td><strong>${p.zone}</strong></td>
+        <td>${p.sentBy || '-'}</td>
+        <td><strong>${p.reportCount || 0}</strong></td>
+        <td><strong>${p.totalOpd || 0}</strong></td>
+        <td><strong>${p.totalClinic || 0}</strong></td>
+        <td><strong>${p.totalPharmacy || 0}</strong></td>
+        <td>
+          <div class="action-btns">
+            <button class="btn btn-primary btn-sm" onclick="viewZonalPackageDetail(${idx})">Detail</button>
+            <button class="btn btn-accent btn-sm" onclick="downloadZonalPackageCSV(${idx})">CSV አውርድ</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function viewZonalPackageDetail(idx) {
+    const p = adminDataCache.zonalPackages[idx];
+    if (!p) return;
+    const rows = Array.isArray(p.rows) ? p.rows : [];
+    const rowsHtml = rows.length
+      ? rows.map(r => `<tr><td>${r[4] || '-'}</td><td>${r[2] || '-'}</td><td>${r[7] || 0}</td><td>${r[12] || 0}</td><td>${r[14] || 0}</td></tr>`).join('')
+      : '<tr><td colspan="5">ዝርዝር ረድፎች አልተገኙም</td></tr>';
+
+    document.getElementById('modalContent').innerHTML = `
+      <p><strong>ዞን:</strong> ${p.zone} | <strong>የላከው:</strong> ${p.sentBy || '-'} | <strong>ቀን:</strong> ${new Date(p.sentAt || Date.now()).toLocaleString()}</p>
+      <p><strong>ጠቅላላ ሪፖርቶች:</strong> ${p.reportCount || 0} | <strong>OPD:</strong> ${p.totalOpd || 0} | <strong>ግል ክሊኒክ:</strong> ${p.totalClinic || 0} | <strong>ግል ፋርማሲ:</strong> ${p.totalPharmacy || 0}</p>
+      <table>
+        <thead><tr><th>ሆስፒታል</th><th>ዞን</th><th>OPD</th><th>ግል ክሊኒክ</th><th>ግል ፋርማሲ</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+    document.getElementById('detailModal').classList.remove('hidden');
+  }
+
+  function downloadZonalPackageCSV(idx) {
+    const p = adminDataCache.zonalPackages[idx];
+    if (!p) return;
+    if (p.csvContent) {
+      const blob = new Blob([p.csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      const safeZone = String(p.zone || 'Zone').replace(/[^a-zA-Z0-9\u1200-\u137F_-]/g, '_');
+      link.download = `${safeZone}_Spreadsheet_From_ZoneAdmin.csv`;
+      link.click();
+      return;
+    }
+    const headers = p.headers || getSpreadsheetHeaders();
+    const rows = p.rows || [];
+    const safeZone = String(p.zone || 'Zone').replace(/[^a-zA-Z0-9\u1200-\u137F_-]/g, '_');
+    downloadCSVFile(`${safeZone}_Spreadsheet_From_ZoneAdmin.csv`, headers, rows);
+  }
+
   function showReportDetail(idx) {
     const r = adminDataCache.reports[idx];
     const b = getClinicBreakdown(r);
@@ -1368,10 +1532,7 @@
   }
 
   function downloadCSVFile(filename, headers, rows) {
-    const csv = '\uFEFF' + [
-      headers.join(','),
-      ...rows.map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
-    ].join('\n');
+    const csv = buildCSVString(headers, rows);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
@@ -1380,24 +1541,8 @@
   }
 
   function exportReportsCSV() {
-    const headers = [
-      'ReportID', 'SubmittedAt', 'Zone', 'Woreda', 'Hospital', 'PeriodStart', 'PeriodEnd',
-      'OPD_Total', 'Medicines_Total',
-      'PrivateClinic_Diagnosis_Only', 'PrivateClinic_DiagTool_Only', 'PrivateClinic_Intervention_Only',
-      'PrivateClinic_Total', 'PrivateClinic_Details',
-      'PrivatePharmacy_Total', 'PrivatePharmacy_Details'
-    ];
-    const rows = (adminDataCache.reports || []).map(r => {
-      const b = getClinicBreakdown(r);
-      return [
-        r.reportId, r.submittedAt, r.zone, r.woreda, r.hospitalName,
-        String(r.periodStart || '').slice(0, 10), String(r.periodEnd || '').slice(0, 10),
-        r.opdTotal || 0, r.medicinesTotal || 0,
-        b.diagSum, b.toolSum, b.intSum, b.total,
-        (r.refClinicList || []).map(c => `${c.diagnosis} [${c.reason}]: ${c.count || 0}`).join(' | '),
-        r.refPharmacyTotal || 0, formatPharmacyDetails(r)
-      ];
-    });
+    const headers = getSpreadsheetHeaders();
+    const rows = buildSpreadsheetRowsFromReports(adminDataCache.reports || []);
     downloadCSVFile(`Zonal_Platform_Spreadsheet_Report_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
   }
 
