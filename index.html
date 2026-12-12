@@ -35,8 +35,8 @@
     header p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.9; }
     .header-left { display: flex; align-items: center; gap: 12px; }
     .app-logo-thumb {
-      width: 48px; height: 48px; border-radius: 12px; object-fit: cover;
-      border: 2px solid rgba(255,255,255,0.65); background: #fff;
+      width: 52px; height: 52px; border-radius: 12px; object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.75); background: #ffffff; flex-shrink: 0;
     }
     .user-badge {
       background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 20px;
@@ -145,7 +145,7 @@
 
 <header>
   <div class="header-left">
-    <img id="headerAppLogo" src="icon.png" alt="ጤና መረጃ" class="app-logo-thumb" />
+    <img id="headerAppLogo" src="" alt="ጤና መረጃ" class="app-logo-thumb" />
     <div>
       <h1>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ</h1>
       <p>ጤና መረጃ — ሆስፒታል → ዞን አድሚን → ፕላትፎርም አድሚን</p>
@@ -153,16 +153,16 @@
   </div>
   <div class="user-badge">
     <span id="userStatusText">ተጠቃሚ፡ አልገቡም</span>
-    <button id="headerInstallBtn" class="btn btn-accent btn-sm hidden" onclick="triggerInstallApp()">Install App</button>
+    <button id="headerInstallBtn" class="btn btn-accent btn-sm" onclick="triggerInstallApp()">Install App</button>
     <button id="logoutBtn" class="btn btn-danger hidden" onclick="logout()">ውጣ</button>
   </div>
 </header>
 
 <div class="container">
   <!-- PWA Install Banner -->
-  <div id="installBanner" class="install-banner no-print hidden">
+  <div id="installBanner" class="install-banner no-print">
     <div style="display:flex; align-items:center; gap:10px;">
-      <img id="bannerAppLogo" src="icon.png" alt="ጤና መረጃ" style="width:36px; height:36px; border-radius:8px; object-fit:cover;" />
+      <img id="bannerAppLogo" src="" alt="ጤና መረጃ" style="width:40px; height:40px; border-radius:8px; object-fit:cover; background:#fff;" />
       <div>
         <strong>ጤና መረጃ (Health Service App)</strong> — በስልክዎ ላይ እንደ አፕሊኬሽን ይጫኑ።
         <div id="iosInstallHint" class="hidden" style="font-size:0.82rem; margin-top:2px;">iPhone/iPad ላይ፡ የSafari <strong>Share</strong> ቁልፍን ተጭነው <strong>"Add to Home Screen"</strong> ይምረጡ።</div>
@@ -764,12 +764,33 @@
     initPWABrandingAndInstall();
   };
 
-  // --- PWA BRANDING ("ጤና መረጃ") & INSTALL ---
+  function createFallbackBadgeDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 256, 256);
+    grad.addColorStop(0, '#0f4c81');
+    grad.addColorStop(1, '#0d9488');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 256);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(108, 42, 40, 110);
+    ctx.fillRect(73, 77, 110, 40);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = "bold 36px 'Segoe UI', Nyala, sans-serif";
+    ctx.fillText('ጤና መረጃ', 128, 202);
+    return c.toDataURL('image/png');
+  }
+
   function initPWABrandingAndInstall() {
-    const cachedLogo = localStorage.getItem('hsmp_branded_icon_dataurl');
-    if (cachedLogo) {
-      applyBrandedIcon(cachedLogo);
-    }
+    const fallbackLogo = createFallbackBadgeDataUrl();
+    const cachedLogo = localStorage.getItem('hsmp_branded_icon_dataurl') || fallbackLogo;
+    applyBrandedIcon(cachedLogo);
 
     const baseImg = new Image();
     baseImg.crossOrigin = 'anonymous';
@@ -781,7 +802,6 @@
         const ctx = canvas.getContext('2d');
         ctx.drawImage(baseImg, 0, 0, canvas.width, canvas.height);
 
-        // ከጀርባ በቀኝ በኩል ያለውን "Doctor" ሰሌዳ ሸፍኖ "ጤና መረጃ" ማድረግ
         const signX = Math.round(canvas.width * 0.755);
         const signY = Math.round(canvas.height * 0.13);
         const signW = Math.round(canvas.width * 0.235);
@@ -794,7 +814,6 @@
         ctx.lineWidth = Math.max(2, Math.round(canvas.width * 0.004));
         ctx.strokeRect(signX, signY, signW, signH);
 
-        // ቀይ መስቀል በሰሌዳው ላይ
         const crossSize = Math.round(signH * 0.24);
         const crossThickness = Math.max(4, Math.round(crossSize * 0.34));
         const crossCenterX = signX + Math.round(signW * 0.5);
@@ -804,7 +823,6 @@
         ctx.fillRect(crossCenterX - crossThickness / 2, crossCenterY - crossSize / 2, crossThickness, crossSize);
         ctx.fillRect(crossCenterX - crossSize / 2, crossCenterY - crossThickness / 2, crossSize, crossThickness);
 
-        // "ጤና መረጃ" ጽሑፍ
         ctx.fillStyle = '#0f3d68';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -815,19 +833,29 @@
         const dataUrl = canvas.toDataURL('image/png');
         localStorage.setItem('hsmp_branded_icon_dataurl', dataUrl);
         applyBrandedIcon(dataUrl);
-      } catch (e) {}
+      } catch (e) {
+        applyBrandedIcon(fallbackLogo);
+      }
     };
-    baseImg.src = 'icon.png';
+    baseImg.onerror = () => {
+      applyBrandedIcon(fallbackLogo);
+    };
+    baseImg.src = './icon.png';
 
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     const bannerDismissed = localStorage.getItem('hsmp_install_banner_dismissed') === '1';
 
-    if (!isStandalone && !bannerDismissed) {
+    if (isStandalone) {
+      document.getElementById('installBanner').classList.add('hidden');
+      document.getElementById('headerInstallBtn').classList.add('hidden');
+    } else {
+      if (!bannerDismissed) {
+        document.getElementById('installBanner').classList.remove('hidden');
+      }
       if (isIos) {
         document.getElementById('iosInstallHint').classList.remove('hidden');
         document.getElementById('bannerInstallBtn').classList.add('hidden');
-        document.getElementById('installBanner').classList.remove('hidden');
       }
     }
 
@@ -863,17 +891,17 @@
   }
 
   async function triggerInstallApp() {
-    if (!deferredInstallPrompt) {
-      alert('አፕሊኬሽኑን ለመጫን የአሳሽዎን Menu (⋮) በመጫን "Install app" ወይም "Add to Home screen" ይምረጡ።');
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (choice && choice.outcome === 'accepted') {
+        document.getElementById('installBanner').classList.add('hidden');
+        document.getElementById('headerInstallBtn').classList.add('hidden');
+      }
       return;
     }
-    deferredInstallPrompt.prompt();
-    const choice = await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-    if (choice && choice.outcome === 'accepted') {
-      document.getElementById('installBanner').classList.add('hidden');
-      document.getElementById('headerInstallBtn').classList.add('hidden');
-    }
+    alert('አፕሊኬሽኑን በስልክዎ ላይ ለመጫን የChrome የላይኛው ቀኝ ⋮ ምልክትን በመጫን "Install app" ወይም "Add to Home screen" ይምረጡ።');
   }
 
   function dismissInstallBanner() {
