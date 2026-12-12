@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.2)</title>
+  <title>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.3)</title>
   <style>
     :root {
       --primary: #0f4c81;
@@ -48,6 +48,7 @@
     h2 { margin-top: 0; color: var(--primary); font-size: 1.2rem; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; }
     h3 { color: #334155; font-size: 1.02rem; margin: 18px 0 10px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
     label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 5px; color: #334155; }
     input, select, textarea {
@@ -58,7 +59,7 @@
     input:disabled, select:disabled { background: #f1f5f9; color: #475569; }
     .btn {
       padding: 10px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;
-      font-size: 0.92rem; display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.92rem; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-accent { background: var(--accent); color: #fff; }
@@ -105,6 +106,7 @@
     .alert { padding: 12px 15px; border-radius: 8px; margin-bottom: 14px; font-size: 0.9rem; }
     .alert-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
     .alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
     .hidden { display: none !important; }
     .footer-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
     .modal-backdrop {
@@ -127,8 +129,8 @@
 
 <header>
   <div>
-    <h1>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.2)</h1>
-    <p>ከመጀመሪያ ደረጃ ሆስፒታል እስከ ሪፈራል ሆስፒታል — የዞን እና የፕላትፎርም አድሚን Spreadsheet ሪፖርት</p>
+    <h1>የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ (v2.3)</h1>
+    <p>ከመጀመሪያ ደረጃ ሆስፒታል እስከ ሪፈራል ሆስፒታል — ደህንነቱ የተጠበቀ የሪፖርት እና የቁጥጥር ስርዓት</p>
   </div>
   <div class="user-badge">
     <span id="userStatusText">ተጠቃሚ፡ አልገቡም</span>
@@ -147,24 +149,20 @@
     <button class="nav-tab" data-tab="adminSection" id="navAdmin" disabled onclick="openAdmin()">Admin & Reports</button>
   </div>
 
-  <!-- LOGIN SECTION -->
+  <!-- LOGIN SECTION (Clean: No owner credentials or URLs exposed publicly) -->
   <section id="loginSection" class="card">
     <h2>ወደ መድረኩ መግቢያ (Login)</h2>
     <div class="alert alert-info">
-      <strong>ማሳሰቢያ፡</strong> መድረኩ ከGoogle Sheet ጋር እንዲገናኝ በመጀመሪያ የApps Script Web App URL ማስገባትዎን ያረጋግጡ (ለመጀመሪያ ጊዜ ባለቤት፡ <code>owner</code> / <code>Admin@2026</code>)።
+      <strong>ማሳሰቢያ፡</strong> የተሰጠዎትን <strong>Username</strong> እና <strong>Password</strong> በማስገባት ወደ ስርዓቱ ይግቡ።
     </div>
     <div class="grid-2">
       <div>
-        <label>Google Apps Script Web App URL</label>
-        <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveGasUrl(this.value)" />
-      </div>
-      <div>
         <label>Username</label>
-        <input type="text" id="loginUser" placeholder="Username ያስገቡ" />
+        <input type="text" id="loginUser" placeholder="Username ያስገቡ" autocomplete="username" />
       </div>
       <div>
         <label>Password</label>
-        <input type="password" id="loginPass" placeholder="Password ያስገቡ" />
+        <input type="password" id="loginPass" placeholder="Password ያስገቡ" autocomplete="current-password" />
       </div>
     </div>
     <div style="margin-top: 16px;">
@@ -413,7 +411,7 @@
     <div id="reviewContent"></div>
     <div class="footer-actions no-print">
       <button class="btn btn-outline" onclick="switchTab('page3')">← Back / Edit</button>
-      <button class="btn btn-accent" id="finalSubmitBtn" onclick="submitFinalReport()">Submit ወደ Google Sheet እና ዞን ጤና መምሪያ ላክ</button>
+      <button class="btn btn-accent" id="finalSubmitBtn" onclick="submitFinalReport()">Submit ሪፖርቱን ላክ</button>
     </div>
   </section>
 
@@ -429,7 +427,7 @@
     </div>
 
     <div class="alert alert-info" style="margin-top:12px;">
-      <strong>የSpreadsheet ሪፖርት ቅርጽ፡</strong> የሚወርደው ወይም የሚላከው Spreadsheet ለእያንዳንዱ ሆስፒታል ሪፖርት <strong>ለግል ክሊኒክ የተላኩትን</strong> (Diagnosis ብቻ፣ Diagnostic Tool ብቻ፣ Intervention ብቻ እና አጠቃላይ የግል ክሊኒክ ድምር) እንዲሁም <strong>ለግል መድኃኒት ቤት የተላኩትን</strong> (የመድኃኒት ዝርዝር እና አጠቃላይ ድምር) ለይቶ ያካትታል።
+      <strong>የSpreadsheet ሪፖርት ቅርጽ፡</strong> የሚወርደው Spreadsheet ለእያንዳንዱ ሆስፒታል ሪፖርት <strong>ለግል ክሊኒክ የተላኩትን</strong> (Diagnosis ብቻ፣ Diagnostic Tool ብቻ፣ Intervention ብቻ እና አጠቃላይ የግል ክሊኒክ ድምር) እንዲሁም <strong>ለግል መድኃኒት ቤት የተላኩትን</strong> (የመድኃኒት ዝርዝር እና አጠቃላይ ድምር) ለይቶ ያካትታል።
     </div>
 
     <!-- KPIs -->
@@ -448,7 +446,7 @@
       </div>
     </div>
 
-    <h3>ሀ. የሆስፒታሎች ሪፖርት Spreadsheet (ለዞናል አድሚን እና ለፕላትፎርም አድሚን / Owner)</h3>
+    <h3>ሀ. የሆስፒታሎች ሪፖርት Spreadsheet</h3>
     <div style="overflow-x:auto;">
       <table>
         <thead>
@@ -525,6 +523,51 @@
         <tbody id="adminZonesBody"></tbody>
       </table>
     </div>
+
+    <!-- OWNER-ONLY SECURITY & SYSTEM SETTINGS -->
+    <div class="no-print hidden" id="ownerSettingsBlock" style="margin-top: 28px; border-top: 2px solid var(--primary-light); padding-top: 18px;">
+      <h3>መ. የOwner Password እና የስርዓት ማዘመኛ (Owner & System Settings — ለባለቤት ብቻ)</h3>
+      <div class="alert alert-ok">
+        ይህ ክፍል ለ<strong>Owner</strong> ብቻ የሚታይ ነው። የመድረኩን የApps Script Endpoint፣ የGoogle Sheet ሊንክ እና የOwner Password እዚህ ማዘመን ይችላሉ።
+      </div>
+
+      <div class="grid-2">
+        <div class="cat-box">
+          <strong>1. የOwner Password መቀየር</strong>
+          <div style="margin-top:10px;">
+            <label>የአሁኑ Owner Password</label>
+            <input type="password" id="currentOwnerPass" placeholder="የአሁኑን Password ያስገቡ" />
+          </div>
+          <div style="margin-top:10px;">
+            <label>አዲስ Owner Password</label>
+            <input type="password" id="newOwnerPass" placeholder="አዲስ Password ያስገቡ" />
+          </div>
+          <div style="margin-top:10px;">
+            <label>አዲስ Password ያረጋግጡ (Confirm)</label>
+            <input type="password" id="confirmOwnerPass" placeholder="ድጋሚ ያስገቡ" />
+          </div>
+          <div style="margin-top:12px;">
+            <button class="btn btn-primary" onclick="updateOwnerPassword()">Owner Password ቀይር</button>
+          </div>
+        </div>
+
+        <div class="cat-box">
+          <strong>2. የBackend Web App URL እና የGoogle Sheet ሊንክ ማዘመኛ</strong>
+          <div style="margin-top:10px;">
+            <label>Google Apps Script Web App URL</label>
+            <input type="url" id="ownerGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div style="margin-top:10px;">
+            <label>የGoogle Sheet ሊንክ (ለOwner ብቻ የሚቀመጥ)</label>
+            <input type="url" id="ownerSheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." />
+          </div>
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-accent" onclick="saveOwnerSystemSettings()">ማዘመኛ አስቀምጥ</button>
+            <a id="openSheetLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline hidden">Google Sheet ክፈት</a>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 </div>
 
@@ -540,6 +583,10 @@
 </div>
 
 <script>
+  // በኮዱ ውስጥ በቀጥታ ሊዋቀር የሚችል የApps Script Web App URL (ካለ) ወይም በOwner Settings የሚቀመጥ
+  const EMBEDDED_GAS_URL = "";
+  const EMBEDDED_SHEET_URL = "";
+
   const PROFESSIONS = [
     "General Practitioner (GP)", "Specialist Physician", "Emergency & Critical Care Nurse",
     "BSc Comprehensive Nurse", "Clinical Nurse", "Midwife (BSc/Diploma)", "Health Officer (HO)",
@@ -622,24 +669,42 @@
   let adminDataCache = { reports: [], users: [], zones: [] };
 
   window.onload = () => {
-    const savedUrl = localStorage.getItem('hsmp_gas_url') || '';
-    document.getElementById('gasUrlInput').value = savedUrl;
     renderCategoryLists();
     loadDraft();
   };
 
-  function saveGasUrl(url) {
-    localStorage.setItem('hsmp_gas_url', url.trim());
+  function getGasUrl() {
+    return (
+      localStorage.getItem('hsmp_gas_url') ||
+      EMBEDDED_GAS_URL ||
+      ''
+    ).trim();
   }
 
-  function getGasUrl() {
-    return document.getElementById('gasUrlInput').value.trim() || localStorage.getItem('hsmp_gas_url') || '';
+  function getSheetUrl() {
+    return (
+      localStorage.getItem('hsmp_sheet_url') ||
+      EMBEDDED_SHEET_URL ||
+      ''
+    ).trim();
+  }
+
+  function refreshSheetLinkButton() {
+    const btn = document.getElementById('openSheetLinkBtn');
+    const url = getSheetUrl();
+    if (url && currentUser && currentUser.role === 'OWNER') {
+      btn.href = url;
+      btn.classList.remove('hidden');
+    } else {
+      btn.href = '#';
+      btn.classList.add('hidden');
+    }
   }
 
   async function apiCall(payload) {
     const url = getGasUrl();
     if (!url) {
-      alert('እባክዎ መጀመሪያ Google Apps Script Web App URL ያስገቡ!');
+      alert('የBackend ግንኙነት አልተዋቀረም። እባክዎ የOwner መለያ በመጠቀም በAdmin Settings ያዋቅሩ።');
       throw new Error('Missing GAS URL');
     }
     const res = await fetch(url, {
@@ -653,6 +718,12 @@
     const username = document.getElementById('loginUser').value.trim();
     const password = document.getElementById('loginPass').value.trim();
     const msgEl = document.getElementById('loginMsg');
+
+    if (!username || !password) {
+      msgEl.textContent = 'እባክዎ Username እና Password ያስገቡ።';
+      return;
+    }
+
     msgEl.textContent = 'በመግባት ላይ...';
 
     try {
@@ -668,7 +739,14 @@
 
       if (currentUser.role === 'OWNER' || currentUser.role === 'ZONE_ADMIN') {
         document.getElementById('navAdmin').disabled = false;
-        if (currentUser.role === 'ZONE_ADMIN') {
+        if (currentUser.role === 'OWNER') {
+          document.getElementById('ownerSettingsBlock').classList.remove('hidden');
+          document.getElementById('zoneEmailBlock').classList.remove('hidden');
+          document.getElementById('ownerGasUrlInput').value = getGasUrl();
+          document.getElementById('ownerSheetUrlInput').value = getSheetUrl();
+          refreshSheetLinkButton();
+        } else {
+          document.getElementById('ownerSettingsBlock').classList.add('hidden');
           document.getElementById('zoneEmailBlock').classList.add('hidden');
           document.getElementById('newUserRole').innerHTML = '<option value="HOSPITAL">Hospital Reporter</option>';
           document.getElementById('newUserZone').value = currentUser.zone;
@@ -676,6 +754,7 @@
         }
         openAdmin();
       } else {
+        document.getElementById('ownerSettingsBlock').classList.add('hidden');
         document.getElementById('navPage1').disabled = false;
         document.getElementById('navPage2').disabled = false;
         document.getElementById('navPage3').disabled = false;
@@ -687,7 +766,7 @@
         switchTab('page1');
       }
     } catch (e) {
-      msgEl.textContent = 'ግንኙነት አልተሳካም። Web App URL ትክክል መሆኑን ያረጋግጡ።';
+      msgEl.textContent = 'ግንኙነት አልተሳካም። እባክዎ እንደገና ይሞክሩ።';
     }
   }
 
@@ -702,6 +781,68 @@
     document.getElementById(tabId).classList.remove('hidden');
     const activeBtn = document.querySelector(`.nav-tab[data-tab="${tabId}"]`);
     if (activeBtn) activeBtn.classList.add('active');
+  }
+
+  // --- OWNER SETTINGS ---
+  async function updateOwnerPassword() {
+    if (!currentUser || currentUser.role !== 'OWNER') return;
+    const currentPassword = document.getElementById('currentOwnerPass').value.trim();
+    const newPassword = document.getElementById('newOwnerPass').value.trim();
+    const confirmPassword = document.getElementById('confirmOwnerPass').value.trim();
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      alert('እባክዎ ሁሉንም የPassword ሳጥኖች ይሙሉ።');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      alert('አዲሱ Password እና ማረጋገጫው አልተመሳሰሉም።');
+      return;
+    }
+    if (newPassword.length < 6) {
+      alert('Password ቢያንስ 6 ፊደላት/ቁጥሮች መሆን አለበት።');
+      return;
+    }
+
+    try {
+      const res = await apiCall({
+        action: 'change_owner_password',
+        username: currentUser.username,
+        currentPassword,
+        newPassword
+      });
+      if (res.success) {
+        alert(res.message || 'የOwner Password በተሳካ ሁኔታ ተቀይሯል።');
+        document.getElementById('currentOwnerPass').value = '';
+        document.getElementById('newOwnerPass').value = '';
+        document.getElementById('confirmOwnerPass').value = '';
+        loadAdminDashboard();
+      } else {
+        alert(res.message || 'Password መቀየር አልተቻለም።');
+      }
+    } catch (e) {
+      alert('ስህተት ተፈጥሯል፤ እንደገና ይሞክሩ።');
+    }
+  }
+
+  function saveOwnerSystemSettings() {
+    if (!currentUser || currentUser.role !== 'OWNER') return;
+    const gasUrl = document.getElementById('ownerGasUrlInput').value.trim();
+    const sheetUrl = document.getElementById('ownerSheetUrlInput').value.trim();
+
+    if (gasUrl) {
+      localStorage.setItem('hsmp_gas_url', gasUrl);
+    } else {
+      localStorage.removeItem('hsmp_gas_url');
+    }
+
+    if (sheetUrl) {
+      localStorage.setItem('hsmp_sheet_url', sheetUrl);
+    } else {
+      localStorage.removeItem('hsmp_sheet_url');
+    }
+
+    refreshSheetLinkButton();
+    alert('የOwner የስርዓት ማዘመኛዎች ተቀምጠዋል።');
   }
 
   // --- PAGE 1: BIOGRAPHIC ---
@@ -1129,7 +1270,7 @@
       alert('ሪፖርቱ አልተላከም፤ ኢንተርኔትዎን ያረጋግጡ (መረጃዎ በDraft ተቀምጧል)።');
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Submit ወደ Google Sheet እና ዞን ጤና መምሪያ ላክ';
+      btn.textContent = 'Submit ሪፖርቱን ላክ';
     }
   }
 
@@ -1157,7 +1298,7 @@
   }
 
   function renderAdminKPIs() {
-    const r = adminDataCache.reports;
+    const r = adminDataCache.reports || [];
     document.getElementById('kpiReports').textContent = r.length;
     document.getElementById('kpiOpd').textContent = r.reduce((a, b) => a + Number(b.opdTotal || 0), 0);
     document.getElementById('kpiRefPharm').textContent = r.reduce((a, b) => a + Number(b.refPharmacyTotal || 0), 0);
@@ -1166,7 +1307,7 @@
 
   function renderReportsTable() {
     const q = document.getElementById('adminSearchFilter').value.toLowerCase();
-    const filtered = adminDataCache.reports.filter(r =>
+    const filtered = (adminDataCache.reports || []).filter(r =>
       String(r.hospitalName).toLowerCase().includes(q) || String(r.zone).toLowerCase().includes(q)
     );
     document.getElementById('adminReportsBody').innerHTML = filtered.map((r, idx) => {
@@ -1246,7 +1387,7 @@
       'PrivateClinic_Total', 'PrivateClinic_Details',
       'PrivatePharmacy_Total', 'PrivatePharmacy_Details'
     ];
-    const rows = adminDataCache.reports.map(r => {
+    const rows = (adminDataCache.reports || []).map(r => {
       const b = getClinicBreakdown(r);
       return [
         r.reportId, r.submittedAt, r.zone, r.woreda, r.hospitalName,
@@ -1315,7 +1456,7 @@
   }
 
   function renderUsersTable() {
-    document.getElementById('adminUsersBody').innerHTML = adminDataCache.users.map(u => `
+    document.getElementById('adminUsersBody').innerHTML = (adminDataCache.users || []).map(u => `
       <tr>
         <td>${u.username}</td>
         <td>${u.password}</td>
@@ -1341,7 +1482,7 @@
   }
 
   function renderZonesTable() {
-    document.getElementById('adminZonesBody').innerHTML = adminDataCache.zones.map(z => `
+    document.getElementById('adminZonesBody').innerHTML = (adminDataCache.zones || []).map(z => `
       <tr><td>${z.zone}</td><td>${z.dept}</td><td>${z.email}</td></tr>
     `).join('');
   }
