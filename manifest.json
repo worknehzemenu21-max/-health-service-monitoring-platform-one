@@ -1,0 +1,25 @@
+{
+  "name": "ጤና መረጃ — የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ",
+  "short_name": "ጤና መረጃ",
+  "description": "የሆስፒታል፣ የዞን እና የፕላትፎርም አድሚን የጤና አገልግሎት ቁጥጥር እና ሪፖርት መድረክ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0f4c81",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
